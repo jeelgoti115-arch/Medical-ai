@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@source "./";
+
+@theme {
+  /* Innovative restrained scientific palette: Mineral Limestone, Deep Aubergine-Ink, Celadon, Ochre-Bronze */
+  --color-limestone: #f3f1ec;
+  --color-ivory: #fcfbf9;
+  --color-linen: #eae6dd;
+  --color-hairline: #dad4c8;
+
+  --color-ink: #1c1b22;
+  --color-ink-muted: #545260;
+
+  --color-aubergine: #3b2b54;
+  --color-aubergine-hover: #2d2042;
+  --color-aubergine-soft: #f0ecf6;
+  --color-aubergine-border: #cbbfe0;
+
+  --color-celadon: #1f5b53;
+  --color-celadon-soft: #e9f2f0;
+  --color-celadon-border: #b3d4ce;
+
+  --color-ochre: #7a4b18;
+  --color-ochre-soft: #fbf4e6;
+  --color-ochre-border: #dfc28d;
+
+  --color-rosewood: #7b2932;
+  --color-rosewood-soft: #fbf0f1;
+  --color-rosewood-border: #dfb0b5;
+
+  --color-darkroom: #12151e;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-limestone);
+    color: var(--color-ink);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-aubergine);
+    outline-offset: 2px;
+  }
+}
+
+.blueprint-grid {
+  background-color: #f7f5f0;
+  background-image:
+    linear-gradient(to right, rgba(59, 43, 84, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 43, 84, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
