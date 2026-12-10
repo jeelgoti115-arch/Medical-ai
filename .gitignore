@@ -1,2 +1,24 @@
-Dataset
-medical
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Datasets
+data/raw/
+data/processed/
+*.zip
+
+# Model checkpoints
+artifacts/
+*.pth
+*.pt
+*.ckpt
+
+# Notebook cache
+.ipynb_checkpoints/
