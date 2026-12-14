@@ -5,6 +5,7 @@ PROJECT_ROOT = BACKEND_DIR.parent
 DATASET_DIR = PROJECT_ROOT / "Dataset"
 ARTIFACTS_DIR = BACKEND_DIR / "artifacts"
 SPLITS_DIR = ARTIFACTS_DIR / "splits"
+DEFAULT_CHECKPOINT_PATH = ARTIFACTS_DIR / "multimodal_chexpert.pt"
 
 CHEXPERT_LABELS = [
     "No Finding",
@@ -21,6 +22,14 @@ CHEXPERT_LABELS = [
     "Pleural Other",
     "Fracture",
     "Support Devices",
+]
+
+CHEXPERT5_LABELS = [
+    "Cardiomegaly",
+    "Edema",
+    "Consolidation",
+    "Atelectasis",
+    "Pleural Effusion",
 ]
 
 SEX_CATEGORIES = ["Female", "Male", "Unknown"]

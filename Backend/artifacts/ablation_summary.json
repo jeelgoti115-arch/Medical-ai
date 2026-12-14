@@ -1,0 +1,23 @@
+{
+  "backbone": "resnet18",
+  "seed": 42,
+  "epochs": 1,
+  "trainSamples": 128,
+  "devSamples": 64,
+  "validSamples": 234,
+  "isFullDatasetRun": false,
+  "imageOnly": {
+    "devMacroAuroc": 0.4698,
+    "devMacroAuprc": 0.7016,
+    "devCardiomegalyAuroc": null,
+    "validChexpert5Auroc": 0.6165,
+    "validCardiomegalyAuroc": 0.6165
+  },
+  "multimodal": {
+    "devMacroAuroc": 0.5554,
+    "devMacroAuprc": 0.7694,
+    "devCardiomegalyAuroc": null,
+    "validChexpert5Auroc": 0.6358,
+    "validCardiomegalyAuroc": 0.6347
+  }
+}
