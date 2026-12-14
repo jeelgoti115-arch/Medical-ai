@@ -50,47 +50,45 @@ export default function ResultsPanel({
 
   const isConnected = apiStatus === API_STATUS.CONNECTED
   const metadataSummary = summarizeMetadata(metadata)
+  const topFinding =
+    displayedScores && displayedScores.length > 0 ? displayedScores[0] : null
 
   return (
     <section
-      className="bg-ivory border border-hairline rounded-2xl shadow-xs overflow-hidden flex flex-col"
+      className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
       aria-labelledby="results-card-title"
       aria-busy={isAnalyzing}
     >
-      {/* Header Band */}
-      <div className="px-5 sm:px-6 py-4 border-b border-hairline bg-white flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-aubergine">
-              Output
-            </span>
-            <span className="text-hairline" aria-hidden="true">
-              /
-            </span>
+      <div className="px-5 py-3.5 border-b border-line bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="h-6 w-6 rounded-md bg-command text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+            03
+          </span>
+          <div>
             <h2
               id="results-card-title"
-              className="text-base font-semibold text-ink inline-flex items-center gap-2"
+              className="text-sm font-semibold text-ink inline-flex items-center gap-1.5"
             >
-              <ChartBarIcon size={17} className="text-aubergine" />
-              Model scores
+              <ChartBarIcon size={16} className="text-cobalt" />
+              Multimodal Model Scores
             </h2>
+            <p className="text-xs text-ink-soft">
+              {analysisResult
+                ? 'Uncalibrated raw model scores (0.00–1.00) sorted descending.'
+                : showSample
+                  ? 'Static layout preview — not generated from any model.'
+                  : '14 CheXpert finding scores appear here after analysis.'}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            {analysisResult
-              ? 'Raw multimodal model scores (image + metadata) from the backend.'
-              : showSample
-                ? 'Static UI preview showing how model scores will be formatted.'
-                : 'Uncalibrated model scores appear here after backend analysis.'}
-          </p>
         </div>
 
         {!analysisResult && !isAnalyzing && (
           <button
             type="button"
-            className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
               samplePreviewActive
-                ? 'bg-ochre-soft border-ochre-border text-ochre hover:bg-ochre-border/30'
-                : 'bg-limestone border-hairline text-ink hover:bg-linen'
+                ? 'bg-amberbg border-amberborder text-amberink hover:bg-amber-100/70'
+                : 'bg-white border-line text-ink hover:bg-workspace'
             }`}
             onClick={onToggleSamplePreview}
             aria-pressed={samplePreviewActive}
@@ -100,30 +98,30 @@ export default function ResultsPanel({
         )}
       </div>
 
-      <div className="p-5 sm:p-6 flex flex-col gap-4">
+      <div className="p-5 flex flex-col gap-4">
         {isAnalyzing && (
           <div
-            className="rounded-xl border border-aubergine-border bg-aubergine-soft p-5 flex flex-col gap-2"
+            className="rounded-xl border border-cobalt-border bg-cobalt-soft p-5 flex flex-col gap-2"
             role="status"
             aria-live="polite"
           >
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-aubergine">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-cobalt">
               <span
-                className="h-4 w-4 border-2 border-aubergine border-r-transparent rounded-full animate-spin shrink-0"
+                className="h-4 w-4 border-2 border-cobalt border-r-transparent rounded-full animate-spin shrink-0"
                 aria-hidden="true"
               />
               <span>Running multimodal inference…</span>
             </div>
-            <p className="text-sm text-ink-muted">
-              Sending radiograph image and study metadata to the connected backend and
-              awaiting model scores.
+            <p className="text-xs sm:text-sm text-ink-soft">
+              Encoding radiograph features and study metadata, computing 14 model scores,
+              and generating qualitative Grad-CAM attribution.
             </p>
           </div>
         )}
 
         {!isAnalyzing && analysisError && (
           <div
-            className="rounded-xl border border-rosewood-border bg-rosewood-soft text-rosewood p-4 flex items-start gap-3 text-sm"
+            className="rounded-xl border border-crimson-border bg-crimson-soft text-crimson p-4 flex items-start gap-3 text-sm"
             role="alert"
           >
             <AlertTriangleIcon size={18} className="shrink-0 mt-0.5" />
@@ -134,7 +132,7 @@ export default function ResultsPanel({
                 {selectedImage && isConnected && (
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-rosewood-border text-rosewood hover:bg-rosewood-soft transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-crimson-border text-crimson hover:bg-red-100/60 transition-colors"
                     onClick={onRetryAnalysis}
                   >
                     <RefreshIcon size={14} />
@@ -144,7 +142,7 @@ export default function ResultsPanel({
                 {apiConfigured && !isConnected && (
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-rosewood-border text-rosewood hover:bg-rosewood-soft transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-crimson-border text-crimson hover:bg-red-100/60 transition-colors"
                     onClick={onRetryHealth}
                   >
                     <RefreshIcon size={14} />
@@ -158,7 +156,7 @@ export default function ResultsPanel({
 
         {!isAnalyzing && showSample && (
           <div
-            className="rounded-xl bg-ochre-soft border border-ochre-border text-ochre px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+            className="rounded-xl bg-amberbg border border-amberborder text-amberink px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
             role="note"
           >
             <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -174,7 +172,7 @@ export default function ResultsPanel({
           trainingSummary &&
           trainingSummary.isFullDatasetRun === false && (
             <div
-              className="rounded-xl bg-ochre-soft border border-ochre-border text-ochre px-4 py-2.5 text-xs leading-relaxed"
+              className="rounded-xl bg-amberbg border border-amberborder text-amberink px-4 py-2.5 text-xs leading-relaxed"
               role="note"
             >
               <strong>Subset research checkpoint:</strong> Loaded weights were trained on{' '}
@@ -185,39 +183,68 @@ export default function ResultsPanel({
 
         {!isAnalyzing && displayedScores && (
           <>
-            {analysisResult && (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                <span>
-                  Modalities:{' '}
-                  <strong className="text-ink">Image + Study metadata</strong>
-                </span>
-                {analysisResult.modelId && (
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-linen border border-hairline text-ink">
-                    {analysisResult.modelId}
+            {/* Analytical Telemetry Summary Strip */}
+            {topFinding && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-workspace border border-line p-3 flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-ink-soft">
+                    Highest raw score
                   </span>
-                )}
+                  <span className="text-sm font-semibold text-ink truncate" title={topFinding.label}>
+                    {topFinding.label}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-cobalt">
+                    {topFinding.score.toFixed(2)} / 1.00
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-workspace border border-line p-3 flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-ink-soft">
+                    Active modalities
+                  </span>
+                  <span className="text-sm font-semibold text-ink">
+                    {showSample ? 'Sample preview' : 'Image + Metadata'}
+                  </span>
+                  <span className="text-xs text-ink-soft truncate">{metadataSummary}</span>
+                </div>
+
+                <div className="rounded-xl bg-workspace border border-line p-3 flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-ink-soft">
+                    Findings scored
+                  </span>
+                  <span className="text-sm font-semibold text-ink">
+                    {displayedScores.length} CheXpert labels
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-soft truncate">
+                    {analysisResult?.modelId || 'Static UI sample'}
+                  </span>
+                </div>
               </div>
             )}
 
-            <ul className="flex flex-col gap-2.5" aria-label="Model scores by finding">
+            {/* 2-Column Analytical Findings Matrix */}
+            <ul
+              className="grid grid-cols-1 md:grid-cols-2 gap-2.5"
+              aria-label="Model scores by finding"
+            >
               {displayedScores.map((item) => {
                 const clamped = Math.min(1, Math.max(0, item.score))
                 const widthPercent = `${Math.round(clamped * 100)}%`
                 return (
                   <li
                     key={item.label}
-                    className="rounded-xl border border-hairline bg-white px-4 py-3 flex flex-col gap-2"
+                    className="rounded-xl border border-line bg-white px-3.5 py-2.5 flex flex-col gap-2"
                   >
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-semibold text-ink">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-semibold text-ink truncate" title={item.label}>
                         {item.label}
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-limestone border border-hairline text-ink">
-                        {clamped.toFixed(2)} / 1.00
+                      <span className="shrink-0 font-mono tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-workspace border border-line text-ink">
+                        {clamped.toFixed(2)}
                       </span>
                     </div>
                     <div
-                      className="w-full h-2 bg-linen rounded-full overflow-hidden"
+                      className="w-full h-1.5 bg-recessed rounded-full overflow-hidden"
                       role="meter"
                       aria-label={`${item.label} model score`}
                       aria-valuemin={0}
@@ -227,7 +254,7 @@ export default function ResultsPanel({
                     >
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          showSample ? 'bg-ink-muted' : 'bg-aubergine'
+                          showSample ? 'bg-slate-500' : 'bg-cobalt'
                         }`}
                         style={{ width: widthPercent }}
                       />
@@ -237,7 +264,7 @@ export default function ResultsPanel({
               })}
             </ul>
 
-            <div className="rounded-xl bg-linen/70 border border-hairline px-3.5 py-3 text-xs text-ink-muted leading-relaxed">
+            <div className="rounded-xl bg-workspace border border-line px-3.5 py-3 text-xs text-ink-soft leading-relaxed">
               <strong className="text-ink">Interpretation boundary:</strong>{' '}
               {showSample
                 ? 'Values shown above are illustrative sample scores for UI review only.'
@@ -248,88 +275,89 @@ export default function ResultsPanel({
 
         {!isAnalyzing && !displayedScores && !analysisError && (
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border border-dashed border-hairline bg-white/80 p-4 flex flex-col gap-2">
+            <div className="rounded-xl border border-dashed border-line bg-workspace/60 p-4 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <InfoCircleIcon size={17} className="text-aubergine shrink-0" />
+                <InfoCircleIcon size={17} className="text-cobalt shrink-0" />
                 <span>
                   {selectedImage && isConnected
                     ? 'Ready for multimodal analysis'
                     : selectedImage
-                      ? 'Inputs prepared — waiting for backend model'
+                      ? 'Inputs prepared — awaiting backend model'
                       : 'No model scores available yet'}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
                 {selectedImage && isConnected
-                  ? 'Both the radiograph image and study metadata are ready. Click "Analyze image & metadata" to compute raw model scores.'
+                  ? 'Both radiograph image and study metadata are ready. Click "Analyze image & metadata" to compute raw model scores.'
                   : selectedImage
-                    ? 'Your radiograph passed local checks. Connect a running backend with a trained checkpoint to compute multimodal scores.'
-                    : 'Select a PNG or JPG image and optional study metadata on the left. Connected inference outputs 14 uncalibrated CheXpert model scores.'}
+                    ? 'Your radiograph passed local validation. Ensure the backend API is connected with a trained checkpoint to run analysis.'
+                    : 'Upload a PNG or JPG radiograph and set optional study metadata on the left to inspect all 14 CheXpert model scores.'}
               </p>
             </div>
 
-            <div className="rounded-xl border border-hairline bg-white overflow-hidden">
-              <div className="px-3.5 py-2 border-b border-hairline bg-limestone/70 text-[11px] font-mono font-semibold uppercase tracking-wider text-ink-muted">
-                Multimodal pipeline readiness
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded-xl border border-line bg-white p-3 flex flex-col gap-1">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                  1. Image check
+                </span>
+                {selectedImage ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-mint">
+                    <CheckCircleIcon size={14} />
+                    Validated
+                  </span>
+                ) : (
+                  <span className="font-semibold text-ink-soft">Awaiting file</span>
+                )}
               </div>
-              <ul className="divide-y divide-hairline/70 text-xs">
-                <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <span className="font-medium text-ink">1. Radiograph image</span>
-                  {selectedImage ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-celadon">
-                      <CheckCircleIcon size={14} />
-                      Validated
-                    </span>
-                  ) : (
-                    <span className="text-ink-muted">Awaiting file</span>
-                  )}
-                </li>
-                <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <span className="font-medium text-ink">2. Study metadata</span>
-                  <span className="font-mono text-[11px] text-ink-muted">
-                    {metadataSummary}
-                  </span>
-                </li>
-                <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <span className="font-medium text-ink">3. Backend &amp; model</span>
-                  <span
-                    className={`font-semibold ${
-                      isConnected
-                        ? 'text-celadon'
-                        : apiStatus === API_STATUS.MODEL_NOT_LOADED
-                          ? 'text-ochre'
-                          : apiStatus === API_STATUS.UNAVAILABLE
-                            ? 'text-rosewood'
-                            : 'text-ink-muted'
-                    }`}
-                  >
-                    {isConnected
-                      ? 'Connected & loaded'
+
+              <div className="rounded-xl border border-line bg-white p-3 flex flex-col gap-1">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                  2. Study metadata
+                </span>
+                <span className="font-semibold text-ink truncate" title={metadataSummary}>
+                  {metadataSummary}
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-line bg-white p-3 flex flex-col gap-1">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+                  3. Backend API
+                </span>
+                <span
+                  className={`font-semibold ${
+                    isConnected
+                      ? 'text-mint'
                       : apiStatus === API_STATUS.MODEL_NOT_LOADED
-                        ? 'Model not loaded'
+                        ? 'text-amberink'
                         : apiStatus === API_STATUS.UNAVAILABLE
-                          ? 'Unavailable'
-                          : 'Not connected'}
-                  </span>
-                </li>
-              </ul>
+                          ? 'text-crimson'
+                          : 'text-ink-soft'
+                  }`}
+                >
+                  {isConnected
+                    ? 'Connected & ready'
+                    : apiStatus === API_STATUS.MODEL_NOT_LOADED
+                      ? 'Model not loaded'
+                      : apiStatus === API_STATUS.UNAVAILABLE
+                        ? 'Unavailable'
+                        : 'Not connected'}
+                </span>
+              </div>
             </div>
 
             {apiConfigured &&
               (apiStatus === API_STATUS.UNAVAILABLE ||
                 apiStatus === API_STATUS.MODEL_NOT_LOADED) && (
-                <div className="flex flex-col gap-2">
-                  <p className="text-xs text-ink-muted">{apiDetail}</p>
-                  <div>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-hairline text-ink hover:bg-linen transition-colors"
-                      onClick={onRetryHealth}
-                    >
-                      <RefreshIcon size={14} />
-                      Retry connection
-                    </button>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-workspace border border-line px-3.5 py-2.5">
+                  <p className="text-xs text-ink-soft">{apiDetail}</p>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-line text-ink hover:bg-recessed transition-colors"
+                    onClick={onRetryHealth}
+                  >
+                    <RefreshIcon size={13} />
+                    Retry connection
+                  </button>
                 </div>
               )}
           </div>

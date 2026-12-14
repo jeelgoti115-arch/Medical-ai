@@ -6,21 +6,14 @@ export function BrandMarkIcon({ size = 20, className = '' }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
     >
-      <path d="M4 8V5a1 1 0 0 1 1-1h3" />
-      <path d="M16 4h3a1 1 0 0 1 1 1v3" />
-      <path d="M20 16v3a1 1 0 0 1-1 1h-3" />
-      <path d="M8 20H5a1 1 0 0 1-1-1v-3" />
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 6v2" />
-      <path d="M12 16v2" />
-      <path d="M6 12h2" />
-      <path d="M16 12h2" />
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M7 12h2.5l1.5-4 2 8 1.5-4H17" />
     </svg>
   )
 }
@@ -187,6 +180,33 @@ export function CheckCircleIcon({ size = 16, className = '' }) {
     >
       <circle cx="12" cy="12" r="9" />
       <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+
+export function SlidersIcon({ size = 16, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <line x1="4" y1="21" x2="4" y2="14" />
+      <line x1="4" y1="10" x2="4" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12" y2="3" />
+      <line x1="20" y1="21" x2="20" y2="16" />
+      <line x1="20" y1="12" x2="20" y2="3" />
+      <line x1="1" y1="14" x2="7" y2="14" />
+      <line x1="9" y1="8" x2="15" y2="8" />
+      <line x1="17" y1="16" x2="23" y2="16" />
     </svg>
   )
 }

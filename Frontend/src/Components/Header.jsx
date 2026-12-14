@@ -6,33 +6,33 @@ function getStatusBadgeConfig(apiStatus) {
     case API_STATUS.CONNECTED:
       return {
         label: 'API: Connected',
-        classes: 'bg-celadon-soft border-celadon-border text-celadon',
-        dotClasses: 'bg-celadon',
+        classes: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200',
+        dotClasses: 'bg-emerald-400',
       }
     case API_STATUS.MODEL_NOT_LOADED:
       return {
         label: 'API: Model not loaded',
-        classes: 'bg-ochre-soft border-ochre-border text-ochre',
-        dotClasses: 'bg-ochre',
+        classes: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
+        dotClasses: 'bg-amber-400',
       }
     case API_STATUS.CHECKING:
       return {
         label: 'API: Checking…',
-        classes: 'bg-ochre-soft border-ochre-border text-ochre',
-        dotClasses: 'bg-ochre animate-pulse',
+        classes: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
+        dotClasses: 'bg-amber-400 animate-pulse',
       }
     case API_STATUS.UNAVAILABLE:
       return {
         label: 'API: Unavailable',
-        classes: 'bg-rosewood-soft border-rosewood-border text-rosewood',
-        dotClasses: 'bg-rosewood',
+        classes: 'bg-rose-500/15 border-rose-400/40 text-rose-200',
+        dotClasses: 'bg-rose-400',
       }
     case API_STATUS.NOT_CONNECTED:
     default:
       return {
         label: 'API: Not connected',
-        classes: 'bg-linen border-hairline text-ink-muted',
-        dotClasses: 'bg-ink-muted',
+        classes: 'bg-slate-800 border-slate-600 text-slate-300',
+        dotClasses: 'bg-slate-400',
       }
   }
 }
@@ -42,23 +42,23 @@ export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
 
   return (
     <>
-      <header className="bg-ivory border-b border-hairline">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="h-11 w-11 rounded-xl bg-aubergine text-white flex items-center justify-center shrink-0 shadow-xs">
-              <BrandMarkIcon size={22} />
+      <header className="bg-command text-white border-b border-command-border">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="h-10 w-10 rounded-xl bg-cobalt/20 border border-cobalt/50 text-sky-300 flex items-center justify-center shrink-0">
+              <BrandMarkIcon size={21} />
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-ink">
+                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-white">
                   Multimodal Medical AI Decision Support System
                 </h1>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-aubergine-soft border border-aubergine-border text-aubergine">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-400/15 border border-sky-400/30 text-sky-200">
                   Research prototype
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-ink-muted">
-                Chest radiograph + non-identifying study metadata workspace
+              <p className="text-xs text-slate-300">
+                Chest Radiograph + Clinical Metadata Research Workbench
               </p>
             </div>
           </div>
@@ -79,7 +79,7 @@ export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
             {apiConfigured && apiStatus !== API_STATUS.CHECKING && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink bg-white border border-hairline hover:bg-linen transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-slate-800/90 border border-slate-600 hover:bg-slate-700 hover:text-white transition-colors"
                 onClick={onRetryHealth}
                 aria-label="Recheck API connection"
               >
@@ -92,12 +92,12 @@ export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
       </header>
 
       <div
-        className="bg-ochre-soft border-b border-ochre-border text-ochre"
+        className="bg-amberbg border-b border-amberborder text-amberink"
         role="region"
         aria-label="Research prototype safety notice"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-start sm:items-center gap-2.5 text-xs sm:text-sm font-semibold">
-          <AlertTriangleIcon size={17} className="shrink-0 mt-0.5 sm:mt-0" />
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-start sm:items-center gap-2.5 text-xs sm:text-sm font-semibold">
+          <AlertTriangleIcon size={16} className="shrink-0 mt-0.5 sm:mt-0" />
           <p>Research prototype only — not for clinical diagnosis or treatment.</p>
         </div>
       </div>

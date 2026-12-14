@@ -1,6 +1,7 @@
 import { InfoCircleIcon, LayersIcon } from './Icons'
 
 export default function ExplainabilityPanel({
+  selectedImage,
   isAnalyzing,
   explanation,
   samplePreviewActive,
@@ -10,48 +11,46 @@ export default function ExplainabilityPanel({
 
   return (
     <section
-      className="bg-ivory border border-hairline rounded-2xl shadow-xs overflow-hidden flex flex-col"
+      className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
       aria-labelledby="explainability-card-title"
     >
-      {/* Header Band */}
-      <div className="px-5 sm:px-6 py-4 border-b border-hairline bg-white flex flex-col gap-0.5">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-aubergine">
-            Attribution
+      <div className="px-5 py-3.5 border-b border-line bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="h-6 w-6 rounded-md bg-slate-700 text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+            04
           </span>
-          <span className="text-hairline" aria-hidden="true">
-            /
-          </span>
-          <h2
-            id="explainability-card-title"
-            className="text-base font-semibold text-ink inline-flex items-center gap-2"
-          >
-            <LayersIcon size={17} className="text-aubergine" />
-            Explainability
-          </h2>
+          <div>
+            <h2
+              id="explainability-card-title"
+              className="text-sm font-semibold text-ink inline-flex items-center gap-1.5"
+            >
+              <LayersIcon size={16} className="text-cobalt" />
+              Qualitative Explainability (Grad-CAM)
+            </h2>
+            <p className="text-xs text-ink-soft">
+              Visual saliency comparison (unavailable without backend explanation output).
+            </p>
+          </div>
         </div>
-        <p className="text-xs sm:text-sm text-ink-muted">
-          Qualitative visual attribution area (unavailable without backend output).
-        </p>
       </div>
 
-      <div className="p-5 sm:p-6 flex flex-col gap-4">
+      <div className="p-5 flex flex-col gap-4">
         {isAnalyzing && (
           <div
-            className="rounded-xl border border-aubergine-border bg-aubergine-soft p-5 flex flex-col gap-2"
+            className="rounded-xl border border-cobalt-border bg-cobalt-soft p-5 flex flex-col gap-2"
             role="status"
             aria-live="polite"
           >
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-aubergine">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-cobalt">
               <span
-                className="h-4 w-4 border-2 border-aubergine border-r-transparent rounded-full animate-spin shrink-0"
+                className="h-4 w-4 border-2 border-cobalt border-r-transparent rounded-full animate-spin shrink-0"
                 aria-hidden="true"
               />
-              <span>Awaiting backend response…</span>
+              <span>Generating qualitative saliency overlay…</span>
             </div>
-            <p className="text-sm text-ink-muted">
-              If the backend returns a saliency visualization alongside model scores, it
-              will appear here.
+            <p className="text-xs sm:text-sm text-ink-soft">
+              Waiting for the backend to return the Grad-CAM visualization alongside
+              model scores.
             </p>
           </div>
         )}
@@ -59,41 +58,66 @@ export default function ExplainabilityPanel({
         {!isAnalyzing && hasRealResult && explanation && (
           <>
             <div
-              className="rounded-xl border border-aubergine-border bg-aubergine-soft text-aubergine p-3.5 flex items-start gap-2.5 text-xs leading-relaxed"
+              className="rounded-xl border border-cobalt-border bg-cobalt-soft text-ink p-3.5 flex items-start gap-2.5 text-xs leading-relaxed"
               role="note"
             >
-              <InfoCircleIcon size={17} className="shrink-0 mt-0.5" />
+              <InfoCircleIcon size={17} className="shrink-0 mt-0.5 text-cobalt" />
               <div className="flex flex-col gap-1">
-                <p className="font-semibold">
+                <p className="font-semibold text-ink">
                   Qualitative visualization — not a validated clinical explanation
                 </p>
-                <p className="text-ink-muted">
-                  Attribution maps highlight image regions that influenced the model score
-                  and must not be interpreted as anatomical proof or clinical localization.
+                <p className="text-ink-soft">
+                  Attribution maps highlight spatial regions that influenced the selected
+                  model score and must not be interpreted as clinical localization.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-hairline overflow-hidden bg-white">
-              <img
-                src={explanation.imageUrl}
-                alt="Qualitative model attribution visualization returned by backend"
-                className="block w-full max-h-[260px] object-contain bg-darkroom"
-              />
-              <p className="px-4 py-3 border-t border-hairline text-xs text-ink-muted leading-relaxed">
-                {explanation.note}
-              </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {selectedImage && (
+                <div className="rounded-xl border border-line overflow-hidden bg-white">
+                  <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-ink-soft">
+                    Original input
+                  </div>
+                  <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[200px]">
+                    <img
+                      src={selectedImage.previewUrl}
+                      alt={`Original radiograph input: ${selectedImage.file.name}`}
+                      className="max-h-[220px] w-auto object-contain rounded-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div
+                className={`rounded-xl border border-line overflow-hidden bg-white ${
+                  selectedImage ? '' : 'sm:col-span-2'
+                }`}
+              >
+                <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-cobalt">
+                  Grad-CAM overlay {explanation.targetLabel ? `· ${explanation.targetLabel}` : ''}
+                </div>
+                <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[200px]">
+                  <img
+                    src={explanation.imageUrl}
+                    alt="Qualitative model attribution visualization returned by backend"
+                    className="max-h-[220px] w-auto object-contain rounded-sm"
+                  />
+                </div>
+              </div>
             </div>
+
+            <p className="text-xs text-ink-soft leading-relaxed">{explanation.note}</p>
           </>
         )}
 
         {!isAnalyzing && hasRealResult && !explanation && (
-          <div className="rounded-xl border border-dashed border-hairline blueprint-grid p-4 flex flex-col gap-1.5">
+          <div className="rounded-xl border border-dashed border-line lab-grid-bg p-4 flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <InfoCircleIcon size={17} className="text-aubergine shrink-0" />
+              <InfoCircleIcon size={17} className="text-cobalt shrink-0" />
               <span>No explanation artifact returned</span>
             </div>
-            <p className="text-xs sm:text-sm text-ink-muted">
+            <p className="text-xs sm:text-sm text-ink-soft">
               The backend returned model scores without an explainability map. Visual
               explainability remains unavailable for this response.
             </p>
@@ -103,7 +127,7 @@ export default function ExplainabilityPanel({
         {!isAnalyzing && !hasRealResult && showSample && (
           <>
             <div
-              className="rounded-xl bg-ochre-soft border border-ochre-border text-ochre px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+              className="rounded-xl bg-amberbg border border-amberborder text-amberink px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
               role="note"
             >
               <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -113,51 +137,51 @@ export default function ExplainabilityPanel({
               <span>Static placeholder diagram only; no Grad-CAM was computed.</span>
             </div>
 
-            <div className="rounded-xl border border-hairline overflow-hidden bg-white">
+            <div className="rounded-xl border border-line overflow-hidden bg-white">
               <svg
-                viewBox="0 0 480 200"
+                viewBox="0 0 480 190"
                 role="img"
                 aria-label="Illustrative sample placeholder showing where a future qualitative saliency visualization would appear"
-                className="block w-full h-auto bg-darkroom"
+                className="block w-full h-auto bg-lightbox"
               >
                 <rect
                   x="20"
-                  y="18"
+                  y="16"
                   width="440"
-                  height="164"
+                  height="158"
                   rx="10"
-                  fill="#1a1f2b"
-                  stroke="#31384a"
+                  fill="#111b2e"
+                  stroke="#28354d"
                 />
                 <ellipse
                   cx="185"
-                  cy="100"
-                  rx="56"
-                  ry="58"
-                  fill="#232938"
-                  stroke="#424b61"
+                  cy="95"
+                  rx="54"
+                  ry="54"
+                  fill="#18243b"
+                  stroke="#3b4d6e"
                 />
                 <ellipse
                   cx="295"
-                  cy="100"
-                  rx="56"
-                  ry="58"
-                  fill="#232938"
-                  stroke="#424b61"
+                  cy="95"
+                  rx="54"
+                  ry="54"
+                  fill="#18243b"
+                  stroke="#3b4d6e"
                 />
                 <circle
                   cx="295"
-                  cy="120"
-                  r="26"
-                  fill="rgba(59, 43, 84, 0.48)"
-                  stroke="#cbbfe0"
+                  cy="112"
+                  r="25"
+                  fill="rgba(11, 94, 215, 0.38)"
+                  stroke="#93c5fd"
                   strokeDasharray="4 4"
                 />
                 <text
                   x="240"
-                  y="104"
+                  y="99"
                   textAnchor="middle"
-                  fill="#f3f1ec"
+                  fill="#e2e8f0"
                   fontSize="12.5"
                   fontFamily="system-ui, sans-serif"
                   fontWeight="600"
@@ -165,31 +189,29 @@ export default function ExplainabilityPanel({
                   Illustrative placeholder — not Grad-CAM output
                 </text>
               </svg>
-              <p className="px-4 py-3 border-t border-hairline text-xs text-ink-muted leading-relaxed">
+              <p className="px-4 py-3 border-t border-line text-xs text-ink-soft leading-relaxed">
                 <strong className="text-ink">
                   Qualitative visualization — not a validated clinical explanation.
                 </strong>{' '}
-                In a future connected version, any Grad-CAM or saliency map displayed here
-                would be strictly qualitative and non-diagnostic.
+                When returned by the backend, Grad-CAM maps are strictly qualitative aids.
               </p>
             </div>
           </>
         )}
 
         {!isAnalyzing && !hasRealResult && !showSample && (
-          <div className="rounded-xl border border-dashed border-hairline blueprint-grid p-5 flex flex-col gap-2">
+          <div className="rounded-xl border border-dashed border-line lab-grid-bg p-5 flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <InfoCircleIcon size={17} className="text-aubergine shrink-0" />
+              <InfoCircleIcon size={17} className="text-cobalt shrink-0" />
               <span>Explainability unavailable</span>
             </div>
-            <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
-              Visual explainability (such as Grad-CAM) is unavailable until a trained
-              model and backend service are connected and return a real explanation
-              artifact.
+            <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
+              Grad-CAM overlays are unavailable until a connected backend model returns an
+              explanation artifact for a submitted radiograph.
             </p>
-            <p className="text-xs text-ink-muted/90 leading-relaxed pt-1 border-t border-hairline/70">
-              When supported in future work, overlays will be labeled as qualitative
-              visualizations and are not validated clinical explanations.
+            <p className="text-xs text-ink-soft leading-relaxed pt-1 border-t border-line">
+              When displayed, overlays are labeled as qualitative visualizations and are
+              not validated clinical explanations.
             </p>
           </div>
         )}

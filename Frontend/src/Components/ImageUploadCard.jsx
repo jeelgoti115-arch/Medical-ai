@@ -10,8 +10,68 @@ import {
   CheckCircleIcon,
   InfoCircleIcon,
   ShieldInfoIcon,
+  SlidersIcon,
   UploadIcon,
 } from './Icons'
+
+const VIEWER_FILTERS = [
+  { id: 'standard', label: 'Standard', cssFilter: 'none' },
+  { id: 'contrast', label: 'High contrast', cssFilter: 'contrast(1.35) brightness(1.04)' },
+  { id: 'inverted', label: 'Inverted', cssFilter: 'invert(1) contrast(1.1)' },
+]
+
+const SEX_OPTIONS = [
+  { value: 'Unknown', label: 'Not provided' },
+  { value: 'Female', label: 'Female' },
+  { value: 'Male', label: 'Male' },
+]
+
+const VIEW_OPTIONS = [
+  { value: 'Unknown', label: 'Not provided' },
+  { value: 'Frontal', label: 'Frontal' },
+  { value: 'Lateral', label: 'Lateral' },
+]
+
+const PROJECTION_OPTIONS = [
+  { value: 'Unknown', label: 'Not provided' },
+  { value: 'AP', label: 'AP' },
+  { value: 'PA', label: 'PA' },
+]
+
+function SegmentedGroup({ id, label, options, value, disabled, onChange }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id={id} className="text-xs font-semibold text-ink">
+        {label}
+      </span>
+      <div
+        role="group"
+        aria-labelledby={id}
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-recessed/70 border border-line"
+      >
+        {options.map((opt) => {
+          const active = value === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              disabled={disabled}
+              aria-pressed={active}
+              onClick={() => onChange(opt.value)}
+              className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-all truncate ${
+                active
+                  ? 'bg-cobalt text-white shadow-xs'
+                  : 'text-ink-soft hover:text-ink hover:bg-white/70'
+              } disabled:opacity-50`}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 export default function ImageUploadCard({
   selectedImage,
@@ -29,6 +89,7 @@ export default function ImageUploadCard({
   const fileInputRef = useRef(null)
   const dragDepthRef = useRef(0)
   const [isDragging, setIsDragging] = useState(false)
+  const [viewerMode, setViewerMode] = useState('standard')
 
   const isBackendConnected = apiStatus === API_STATUS.CONNECTED
   const canAnalyze =
@@ -88,197 +149,190 @@ export default function ImageUploadCard({
   let analyzeHelperText = ''
   if (isAnalyzing) {
     analyzeHelperText =
-      'Multimodal request in progress. Duplicate submissions are disabled until complete.'
+      'Multimodal inference in progress. Duplicate submissions are locked until complete.'
   } else if (!selectedImage) {
     analyzeHelperText =
-      'Select a valid PNG or JPG radiograph image to prepare multimodal analysis.'
+      'Upload a valid PNG or JPG radiograph image to enable analysis.'
   } else if (metadataError) {
     analyzeHelperText = metadataError
   } else if (apiStatus === API_STATUS.MODEL_NOT_LOADED) {
     analyzeHelperText =
-      'Backend API is running, but no trained model checkpoint is loaded yet.'
+      'Backend API is reachable, but no trained checkpoint is loaded yet.'
   } else if (!isBackendConnected) {
     analyzeHelperText =
-      'Analysis is disabled because the backend model API is not currently connected.'
+      'Analysis requires a connected backend API (check status in header).'
   } else {
     analyzeHelperText =
-      'Submits the selected radiograph and non-identifying study metadata to the multimodal backend.'
+      'Submits radiograph + anonymous study metadata to compute 14 model scores and Grad-CAM.'
   }
 
-  const dropzoneStateClasses = isDragging
-    ? 'border-aubergine bg-aubergine-soft/80 ring-4 ring-aubergine/10'
-    : !selectedImage && validationError
-      ? 'border-rosewood-border bg-rosewood-soft/60'
-      : 'border-hairline bg-limestone/60 hover:border-aubergine-border hover:bg-linen/50'
-
+  const activeFilter =
+    VIEWER_FILTERS.find((f) => f.id === viewerMode) || VIEWER_FILTERS[0]
   const isLateralView = metadata.viewPosition === 'Lateral'
 
   return (
-    <section
-      className="bg-ivory border border-hairline rounded-2xl shadow-xs overflow-hidden flex flex-col"
-      aria-labelledby="upload-card-title"
-    >
-      {/* Workbench Header */}
-      <div className="px-5 sm:px-6 py-4 border-b border-hairline bg-white flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-aubergine">
-              Multimodal Input
+    <div className="flex flex-col gap-5">
+      {/* Modality 1: Radiograph Lightbox Card */}
+      <section
+        className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+        aria-labelledby="upload-card-title"
+      >
+        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div className="flex items-center gap-2.5">
+            <span className="h-6 w-6 rounded-md bg-cobalt text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+              01
             </span>
-            <span className="text-hairline" aria-hidden="true">
-              /
-            </span>
-            <h2 id="upload-card-title" className="text-base font-semibold text-ink">
-              Radiograph &amp; Metadata Workbench
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Pair a chest radiograph image with optional non-identifying study metadata.
-          </p>
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-linen border border-hairline text-ink">
-          PNG · JPG ≤ 10 MB
-        </span>
-      </div>
-
-      <div className="p-5 sm:p-6 flex flex-col gap-5">
-        <input
-          ref={fileInputRef}
-          id="radiograph-file-input"
-          type="file"
-          accept="image/png,image/jpeg,.png,.jpg,.jpeg"
-          className="sr-only"
-          onChange={handleInputChange}
-          disabled={isAnalyzing}
-        />
-
-        {validationError && (
-          <div
-            className="rounded-xl border border-rosewood-border bg-rosewood-soft text-rosewood p-4 flex items-start gap-3 text-sm"
-            role="alert"
-          >
-            <AlertTriangleIcon size={18} className="shrink-0 mt-0.5" />
-            <div className="flex-1 flex flex-col gap-2">
-              <p className="font-semibold">{validationError.title}</p>
-              <p className="text-xs sm:text-sm leading-relaxed">
-                {validationError.message}
+            <div>
+              <h2 id="upload-card-title" className="text-sm font-semibold text-ink">
+                Radiograph Lightbox
+              </h2>
+              <p className="text-xs text-ink-soft">
+                Modality 1 · De-identified PNG or JPG input
               </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-rosewood-border text-rosewood hover:bg-rosewood-soft transition-colors"
-                  onClick={openFilePicker}
-                  disabled={isAnalyzing}
-                >
-                  Choose another file
-                </button>
-                <button
-                  type="button"
-                  className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium text-rosewood hover:bg-white/70 transition-colors"
-                  onClick={onClearError}
-                >
-                  Dismiss
-                </button>
-              </div>
             </div>
           </div>
-        )}
 
-        {/* Modality 1: Image Input */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-aubergine">
-              Modality 1 · Radiograph Image
-            </span>
-            <span className="text-xs text-ink-muted">Required</span>
-          </div>
+          <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-white border border-line text-ink-soft">
+            PNG / JPG ≤ 10 MB
+          </span>
+        </div>
+
+        <div className="p-5 flex flex-col gap-4">
+          <input
+            ref={fileInputRef}
+            id="radiograph-file-input"
+            type="file"
+            accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+            className="sr-only"
+            onChange={handleInputChange}
+            disabled={isAnalyzing}
+          />
+
+          {validationError && (
+            <div
+              className="rounded-xl border border-crimson-border bg-crimson-soft text-crimson p-3.5 flex items-start gap-3 text-xs sm:text-sm"
+              role="alert"
+            >
+              <AlertTriangleIcon size={18} className="shrink-0 mt-0.5" />
+              <div className="flex-1 flex flex-col gap-1.5">
+                <p className="font-semibold">{validationError.title}</p>
+                <p className="leading-relaxed">{validationError.message}</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-crimson-border text-crimson hover:bg-red-100/60 transition-colors"
+                    onClick={openFilePicker}
+                    disabled={isAnalyzing}
+                  >
+                    Choose another file
+                  </button>
+                  <button
+                    type="button"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-crimson hover:bg-white/80 transition-colors"
+                    onClick={onClearError}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {!selectedImage ? (
             <div
-              className={`relative border-2 border-dashed rounded-xl px-5 py-10 sm:py-12 text-center flex flex-col items-center gap-4 transition-colors ${dropzoneStateClasses}`}
-              onDragEnter={handleDragEnter}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-            >
-              <span
-                className="pointer-events-none absolute top-3 left-3 h-3 w-3 border-t-2 border-l-2 border-aubergine/30 rounded-tl-xs"
-                aria-hidden="true"
-              />
-              <span
-                className="pointer-events-none absolute top-3 right-3 h-3 w-3 border-t-2 border-r-2 border-aubergine/30 rounded-tr-xs"
-                aria-hidden="true"
-              />
-              <span
-                className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b-2 border-l-2 border-aubergine/30 rounded-bl-xs"
-                aria-hidden="true"
-              />
-              <span
-                className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b-2 border-r-2 border-aubergine/30 rounded-br-xs"
-                aria-hidden="true"
-              />
-
-              <div
-                className={`h-12 w-12 rounded-2xl border flex items-center justify-center transition-colors ${
-                  isDragging
-                    ? 'bg-aubergine border-aubergine text-white'
-                    : 'bg-white border-hairline text-aubergine shadow-xs'
-                }`}
-              >
-                <UploadIcon size={21} />
-              </div>
-
-              <div className="flex flex-col gap-1 max-w-sm">
-                <p className="text-sm sm:text-base font-semibold text-ink">
-                  {isDragging
-                    ? 'Drop PNG or JPG image to preview'
-                    : 'Drag and drop a radiograph image here'}
-                </p>
-                <p className="text-sm text-ink-muted">
-                  Or use the keyboard-accessible picker below to select a file.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-aubergine text-white hover:bg-aubergine-hover shadow-xs transition-colors"
-                onClick={openFilePicker}
-                disabled={isAnalyzing}
-              >
-                Select image file
-              </button>
-
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-ink-muted">
-                <span className="px-2 py-0.5 rounded bg-white border border-hairline font-mono text-[11px] font-medium text-ink">
-                  .PNG
-                </span>
-                <span className="px-2 py-0.5 rounded bg-white border border-hairline font-mono text-[11px] font-medium text-ink">
-                  .JPG / .JPEG
-                </span>
-                <span>Max {formatFileSize(MAX_FILE_SIZE_BYTES)}</span>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={`rounded-xl border overflow-hidden transition-colors ${
+              className={`relative border-2 border-dashed rounded-xl px-5 py-10 text-center flex flex-col items-center gap-3.5 transition-all ${
                 isDragging
-                  ? 'border-aubergine ring-4 ring-aubergine/15'
-                  : 'border-hairline'
+                  ? 'border-cobalt bg-cobalt-soft ring-4 ring-cobalt/15'
+                  : validationError
+                    ? 'border-crimson-border bg-crimson-soft/40'
+                    : 'border-line bg-workspace/70 hover:border-cobalt/60 hover:bg-cobalt-soft/30'
               }`}
               onDragEnter={handleDragEnter}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
-              <div className="relative bg-darkroom flex items-center justify-center min-h-[240px] max-h-[360px] p-4">
+              <div
+                className={`h-12 w-12 rounded-2xl border flex items-center justify-center transition-colors ${
+                  isDragging
+                    ? 'bg-cobalt border-cobalt text-white'
+                    : 'bg-white border-line text-cobalt shadow-xs'
+                }`}
+              >
+                <UploadIcon size={21} />
+              </div>
+
+              <div className="flex flex-col gap-1 max-w-xs">
+                <p className="text-sm font-semibold text-ink">
+                  {isDragging
+                    ? 'Drop PNG or JPG radiograph here'
+                    : 'Drag and drop chest radiograph'}
+                </p>
+                <p className="text-xs text-ink-soft">
+                  Or open the keyboard-accessible device file picker.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-cobalt text-white hover:bg-cobalt-hover shadow-xs transition-colors"
+                onClick={openFilePicker}
+                disabled={isAnalyzing}
+              >
+                Select image file
+              </button>
+
+              <p className="text-[11px] font-mono text-ink-soft">
+                Accepted: .png, .jpg, .jpeg · Max {formatFileSize(MAX_FILE_SIZE_BYTES)}
+              </p>
+            </div>
+          ) : (
+            <div
+              className={`rounded-xl border overflow-hidden transition-all ${
+                isDragging ? 'border-cobalt ring-4 ring-cobalt/20' : 'border-line'
+              }`}
+              onDragEnter={handleDragEnter}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              {/* Lightbox Filter Toolbar */}
+              <div className="px-3 py-2 bg-command text-slate-200 border-b border-command-border flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                  <SlidersIcon size={13} />
+                  Preview filter
+                </span>
+                <div className="flex items-center gap-1" role="group" aria-label="Lightbox display filter">
+                  {VIEWER_FILTERS.map((flt) => {
+                    const active = viewerMode === flt.id
+                    return (
+                      <button
+                        key={flt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setViewerMode(flt.id)}
+                        className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
+                          active
+                            ? 'bg-cobalt text-white'
+                            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                        }`}
+                      >
+                        {flt.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="relative bg-lightbox flex items-center justify-center min-h-[250px] max-h-[360px] p-4">
                 <img
                   src={selectedImage.previewUrl}
                   alt={`Selected radiograph preview: ${selectedImage.file.name}`}
-                  className="max-w-full max-h-[330px] w-auto h-auto object-contain rounded-sm"
+                  style={{ filter: activeFilter.cssFilter }}
+                  className="max-w-full max-h-[330px] w-auto h-auto object-contain rounded-sm transition-all"
                 />
                 {isDragging && (
-                  <div className="absolute inset-0 bg-aubergine/80 flex items-center justify-center p-4">
+                  <div className="absolute inset-0 bg-cobalt/80 flex items-center justify-center p-4">
                     <p className="px-4 py-2 rounded-lg bg-white text-ink text-sm font-semibold shadow-md">
                       Drop PNG or JPG to replace preview
                     </p>
@@ -286,42 +340,42 @@ export default function ImageUploadCard({
                 )}
               </div>
 
-              <div className="px-4 py-3.5 bg-white border-t border-hairline flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3.5 bg-white border-t border-line flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <CheckCircleIcon size={16} className="shrink-0 text-celadon" />
+                    <CheckCircleIcon size={15} className="shrink-0 text-mint" />
                     <span
-                      className="text-sm font-semibold text-ink truncate"
+                      className="text-xs sm:text-sm font-semibold text-ink truncate"
                       title={selectedImage.file.name}
                     >
                       {selectedImage.file.name}
                     </span>
                   </div>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-celadon-soft border border-celadon-border text-celadon">
+                  <span className="shrink-0 px-2 py-0.5 rounded text-[11px] font-semibold bg-mint-soft border border-mint-border text-mint">
                     Validated locally
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="rounded-lg bg-limestone/80 border border-hairline/70 px-2.5 py-1.5">
-                    <span className="block text-[10px] uppercase tracking-wider text-ink-muted">
+                  <div className="rounded-lg bg-workspace px-2.5 py-1.5 border border-line/70">
+                    <span className="block text-[10px] uppercase tracking-wider text-ink-soft">
                       Format
                     </span>
                     <span className="font-mono font-semibold text-ink">
                       {getFileFormatLabel(selectedImage.file)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-limestone/80 border border-hairline/70 px-2.5 py-1.5">
-                    <span className="block text-[10px] uppercase tracking-wider text-ink-muted">
+                  <div className="rounded-lg bg-workspace px-2.5 py-1.5 border border-line/70">
+                    <span className="block text-[10px] uppercase tracking-wider text-ink-soft">
                       Size
                     </span>
                     <span className="font-mono font-semibold text-ink">
                       {formatFileSize(selectedImage.file.size)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-limestone/80 border border-hairline/70 px-2.5 py-1.5">
-                    <span className="block text-[10px] uppercase tracking-wider text-ink-muted">
-                      Dimensions
+                  <div className="rounded-lg bg-workspace px-2.5 py-1.5 border border-line/70">
+                    <span className="block text-[10px] uppercase tracking-wider text-ink-soft">
+                      Pixels
                     </span>
                     <span className="font-mono font-semibold text-ink">
                       {selectedImage.dimensions
@@ -331,18 +385,18 @@ export default function ImageUploadCard({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-0.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className="flex-1 inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-linen/70 border border-hairline text-ink hover:bg-linen disabled:opacity-50 transition-colors"
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-workspace border border-line text-ink hover:bg-recessed disabled:opacity-50 transition-colors"
                     onClick={openFilePicker}
                     disabled={isAnalyzing}
                   >
-                    Replace image
+                    Replace
                   </button>
                   <button
                     type="button"
-                    className="flex-1 inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-hairline text-ink-muted hover:bg-rosewood-soft hover:text-rosewood hover:border-rosewood-border disabled:opacity-50 transition-colors"
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink-soft hover:bg-crimson-soft hover:text-crimson hover:border-crimson-border disabled:opacity-50 transition-colors"
                     onClick={onRemoveImage}
                     disabled={isAnalyzing}
                   >
@@ -353,133 +407,124 @@ export default function ImageUploadCard({
             </div>
           )}
         </div>
+      </section>
 
-        {/* Modality 2: Non-identifying Tabular Clinical Metadata */}
-        <div className="rounded-xl bg-white border border-hairline p-4 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-aubergine">
-              Modality 2 · Non-identifying study metadata
+      {/* Modality 2: Segmented Clinical Metadata Card + Submit CTA */}
+      <section
+        className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+        aria-labelledby="metadata-card-title"
+      >
+        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div className="flex items-center gap-2.5">
+            <span className="h-6 w-6 rounded-md bg-mint text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+              02
             </span>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-limestone border border-hairline text-ink-muted">
-              Optional · CheXpert schema
-            </span>
+            <div>
+              <h2 id="metadata-card-title" className="text-sm font-semibold text-ink">
+                Study &amp; Demographic Metadata
+              </h2>
+              <p className="text-xs text-ink-soft">
+                Modality 2 · Optional CheXpert tabular inputs
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="meta-age" className="text-xs font-semibold text-ink">
-                Age (years)
-              </label>
-              <input
-                id="meta-age"
-                type="number"
-                min="0"
-                max="120"
-                step="1"
-                inputMode="numeric"
-                placeholder="Not provided (0–120)"
-                value={metadata.age}
-                disabled={isAnalyzing}
-                onChange={(e) => onMetadataChange('age', e.target.value)}
-                className="w-full rounded-lg border border-hairline bg-limestone/40 px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 disabled:opacity-50"
-              />
-            </div>
+          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-white border border-line text-ink-soft">
+            Non-identifying only
+          </span>
+        </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="meta-sex" className="text-xs font-semibold text-ink">
-                Sex
-              </label>
-              <select
-                id="meta-sex"
-                value={metadata.sex}
-                disabled={isAnalyzing}
-                onChange={(e) => onMetadataChange('sex', e.target.value)}
-                className="w-full rounded-lg border border-hairline bg-limestone/40 px-3 py-2 text-sm text-ink disabled:opacity-50"
-              >
-                <option value="Unknown">Not provided</option>
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-              </select>
-            </div>
+        <div className="p-5 flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="meta-age" className="text-xs font-semibold text-ink">
+              Age (years)
+            </label>
+            <input
+              id="meta-age"
+              type="number"
+              min="0"
+              max="120"
+              step="1"
+              inputMode="numeric"
+              placeholder="Optional (0–120 years)"
+              value={metadata.age}
+              disabled={isAnalyzing}
+              onChange={(e) => onMetadataChange('age', e.target.value)}
+              className="w-full rounded-xl border border-line bg-workspace/60 px-3.5 py-2 text-sm text-ink placeholder:text-ink-soft/70 disabled:opacity-50"
+            />
+          </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="meta-view" className="text-xs font-semibold text-ink">
-                View position
-              </label>
-              <select
-                id="meta-view"
-                value={metadata.viewPosition}
-                disabled={isAnalyzing}
-                onChange={(e) => onMetadataChange('viewPosition', e.target.value)}
-                className="w-full rounded-lg border border-hairline bg-limestone/40 px-3 py-2 text-sm text-ink disabled:opacity-50"
-              >
-                <option value="Unknown">Not provided</option>
-                <option value="Frontal">Frontal</option>
-                <option value="Lateral">Lateral</option>
-              </select>
-            </div>
+          <SegmentedGroup
+            id="meta-sex-label"
+            label="Sex"
+            options={SEX_OPTIONS}
+            value={metadata.sex}
+            disabled={isAnalyzing}
+            onChange={(val) => onMetadataChange('sex', val)}
+          />
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="meta-projection" className="text-xs font-semibold text-ink">
-                Projection (AP / PA)
-              </label>
-              <select
-                id="meta-projection"
-                value={isLateralView ? 'Unknown' : metadata.projection}
-                disabled={isAnalyzing || isLateralView}
-                onChange={(e) => onMetadataChange('projection', e.target.value)}
-                className="w-full rounded-lg border border-hairline bg-limestone/40 px-3 py-2 text-sm text-ink disabled:opacity-50"
-              >
-                <option value="Unknown">
-                  {isLateralView ? 'Not applicable (Lateral)' : 'Not provided'}
-                </option>
-                <option value="AP">AP (Anteroposterior)</option>
-                <option value="PA">PA (Posteroanterior)</option>
-              </select>
-            </div>
+          <SegmentedGroup
+            id="meta-view-label"
+            label="View position"
+            options={VIEW_OPTIONS}
+            value={metadata.viewPosition}
+            disabled={isAnalyzing}
+            onChange={(val) => onMetadataChange('viewPosition', val)}
+          />
+
+          <div className="flex flex-col gap-1">
+            <SegmentedGroup
+              id="meta-proj-label"
+              label="Projection (AP / PA)"
+              options={PROJECTION_OPTIONS}
+              value={isLateralView ? 'Unknown' : metadata.projection}
+              disabled={isAnalyzing || isLateralView}
+              onChange={(val) => onMetadataChange('projection', val)}
+            />
+            {isLateralView && (
+              <p className="text-[11px] text-ink-soft">
+                Not applicable for Lateral views (automatically set to Unknown).
+              </p>
+            )}
           </div>
 
           {metadataError && (
-            <p className="text-xs font-medium text-rosewood" role="alert">
+            <p className="text-xs font-semibold text-crimson" role="alert">
               {metadataError}
             </p>
           )}
-        </div>
 
-        {/* Privacy Notice */}
-        <div className="rounded-xl bg-linen/60 border border-hairline px-3.5 py-3 flex items-start gap-2.5 text-xs text-ink-muted leading-relaxed">
-          <ShieldInfoIcon size={17} className="shrink-0 mt-0.5 text-aubergine" />
-          <p>
-            Do not upload images with visible patient names, IDs, dates of birth, or
-            other identifying information. Only anonymous age, sex, and radiograph view
-            fields are accepted.
-          </p>
-        </div>
+          <div className="rounded-xl bg-workspace border border-line px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-ink-soft">
+            <ShieldInfoIcon size={16} className="shrink-0 mt-0.5 text-cobalt" />
+            <p>
+              Do not upload images with visible patient names, IDs, or dates of birth.
+            </p>
+          </div>
 
-        {/* Analyze Action Dock */}
-        <div className="flex flex-col gap-2 pt-0.5">
-          <button
-            type="button"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors bg-aubergine text-white hover:bg-aubergine-hover disabled:bg-linen disabled:text-ink-muted disabled:border disabled:border-hairline"
-            disabled={!canAnalyze}
-            aria-busy={isAnalyzing}
-            onClick={onAnalyze}
-          >
-            {isAnalyzing && (
-              <span
-                className="h-4 w-4 border-2 border-current border-r-transparent rounded-full animate-spin shrink-0"
-                aria-hidden="true"
-              />
-            )}
-            {isAnalyzing ? 'Analyzing multimodal input…' : 'Analyze image & metadata'}
-          </button>
+          <div className="flex flex-col gap-2 pt-1">
+            <button
+              type="button"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors bg-cobalt text-white hover:bg-cobalt-hover shadow-xs disabled:bg-recessed disabled:text-ink-soft disabled:border disabled:border-line disabled:shadow-none"
+              disabled={!canAnalyze}
+              aria-busy={isAnalyzing}
+              onClick={onAnalyze}
+            >
+              {isAnalyzing && (
+                <span
+                  className="h-4 w-4 border-2 border-current border-r-transparent rounded-full animate-spin shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+              {isAnalyzing ? 'Analyzing multimodal input…' : 'Analyze image & metadata'}
+            </button>
 
-          <p className="flex items-start gap-2 text-xs text-ink-muted leading-relaxed">
-            <InfoCircleIcon size={15} className="shrink-0 mt-0.5" />
-            <span>{analyzeHelperText}</span>
-          </p>
+            <p className="flex items-start gap-2 text-xs text-ink-soft leading-relaxed">
+              <InfoCircleIcon size={15} className="shrink-0 mt-0.5" />
+              <span>{analyzeHelperText}</span>
+            </p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

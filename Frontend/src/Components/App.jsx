@@ -257,12 +257,12 @@ export default function App() {
   const steps = [
     {
       num: '01',
-      label: 'Radiograph PNG / JPG',
+      label: 'Radiograph Input',
       state: selectedImage ? 'done' : 'active',
     },
     {
       num: '02',
-      label: 'Study metadata',
+      label: 'Study Metadata',
       state: analysisResult
         ? 'done'
         : selectedImage || hasCustomMetadata
@@ -271,7 +271,7 @@ export default function App() {
     },
     {
       num: '03',
-      label: 'Multimodal scores',
+      label: 'Model Scores & Grad-CAM',
       state: analysisResult
         ? 'done'
         : isAnalyzing
@@ -284,7 +284,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col">
       <a
         href="#main-workspace"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-aubergine focus:text-white focus:text-sm focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-cobalt focus:text-white focus:text-sm focus:font-semibold"
       >
         Skip to workspace
       </a>
@@ -295,19 +295,16 @@ export default function App() {
         onRetryHealth={runHealthCheck}
       />
 
-      <main
-        id="main-workspace"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-2 border-b border-hairline">
-          <div className="max-w-2xl flex flex-col gap-1">
-            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
-              Multimodal radiograph workspace
+      {/* Sub-header Case Progress Bar */}
+      <div className="bg-panel border-b border-line">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h2 className="text-base sm:text-lg font-semibold tracking-tight text-ink">
+              Multimodal Radiograph Console
             </h2>
-            <p className="text-sm sm:text-base text-ink-muted">
-              Combine a chest radiograph image with non-identifying clinical metadata
-              (Age, Sex, View, Projection) to inspect multimodal research scores and
-              qualitative Grad-CAM overlays.
+            <p className="text-xs sm:text-sm text-ink-soft">
+              Pair a chest X-ray image with anonymous study metadata to inspect raw model
+              scores and qualitative Grad-CAM attribution.
             </p>
           </div>
 
@@ -318,22 +315,22 @@ export default function App() {
             {steps.map((step) => {
               const stepStyle =
                 step.state === 'done'
-                  ? 'bg-celadon-soft border-celadon-border text-celadon'
+                  ? 'bg-mint-soft border-mint-border text-mint'
                   : step.state === 'active'
-                    ? 'bg-white border-aubergine-border text-ink shadow-xs'
-                    : 'bg-linen/70 border-hairline text-ink-muted'
+                    ? 'bg-cobalt-soft border-cobalt-border text-cobalt'
+                    : 'bg-workspace border-line text-ink-soft'
 
               const numStyle =
                 step.state === 'done'
-                  ? 'bg-celadon text-white'
+                  ? 'bg-mint text-white'
                   : step.state === 'active'
-                    ? 'bg-aubergine text-white'
-                    : 'bg-hairline text-ink-muted'
+                    ? 'bg-cobalt text-white'
+                    : 'bg-recessed text-ink-soft'
 
               return (
                 <li
                   key={step.num}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-medium ${stepStyle}`}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-semibold ${stepStyle}`}
                 >
                   <span
                     className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${numStyle}`}
@@ -346,48 +343,52 @@ export default function App() {
             })}
           </ol>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7">
-            <ImageUploadCard
-              selectedImage={selectedImage}
-              validationError={validationError}
-              metadata={metadata}
-              metadataError={metadataError}
-              apiStatus={apiStatus}
-              isAnalyzing={isAnalyzing}
-              onSelectFile={handleSelectFile}
-              onRemoveImage={handleRemoveImage}
-              onClearError={handleClearError}
-              onMetadataChange={handleMetadataChange}
-              onAnalyze={handleAnalyze}
-            />
-          </div>
+      <main
+        id="main-workspace"
+        className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
+        <div className="lg:col-span-5">
+          <ImageUploadCard
+            selectedImage={selectedImage}
+            validationError={validationError}
+            metadata={metadata}
+            metadataError={metadataError}
+            apiStatus={apiStatus}
+            isAnalyzing={isAnalyzing}
+            onSelectFile={handleSelectFile}
+            onRemoveImage={handleRemoveImage}
+            onClearError={handleClearError}
+            onMetadataChange={handleMetadataChange}
+            onAnalyze={handleAnalyze}
+          />
+        </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <ResultsPanel
-              selectedImage={selectedImage}
-              metadata={metadata}
-              apiStatus={apiStatus}
-              apiDetail={apiDetail}
-              apiConfigured={apiConfigured}
-              trainingSummary={trainingSummary}
-              isAnalyzing={isAnalyzing}
-              analysisError={analysisError}
-              analysisResult={analysisResult}
-              samplePreviewActive={samplePreviewActive}
-              onToggleSamplePreview={handleToggleSamplePreview}
-              onRetryAnalysis={handleAnalyze}
-              onRetryHealth={runHealthCheck}
-            />
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          <ResultsPanel
+            selectedImage={selectedImage}
+            metadata={metadata}
+            apiStatus={apiStatus}
+            apiDetail={apiDetail}
+            apiConfigured={apiConfigured}
+            trainingSummary={trainingSummary}
+            isAnalyzing={isAnalyzing}
+            analysisError={analysisError}
+            analysisResult={analysisResult}
+            samplePreviewActive={samplePreviewActive}
+            onToggleSamplePreview={handleToggleSamplePreview}
+            onRetryAnalysis={handleAnalyze}
+            onRetryHealth={runHealthCheck}
+          />
 
-            <ExplainabilityPanel
-              isAnalyzing={isAnalyzing}
-              explanation={analysisResult?.explanation || null}
-              samplePreviewActive={samplePreviewActive}
-              hasRealResult={Boolean(analysisResult)}
-            />
-          </div>
+          <ExplainabilityPanel
+            selectedImage={selectedImage}
+            isAnalyzing={isAnalyzing}
+            explanation={analysisResult?.explanation || null}
+            samplePreviewActive={samplePreviewActive}
+            hasRealResult={Boolean(analysisResult)}
+          />
         </div>
       </main>
 

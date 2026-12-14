@@ -2,33 +2,34 @@
 @source "./";
 
 @theme {
-  /* Innovative restrained scientific palette: Mineral Limestone, Deep Aubergine-Ink, Celadon, Ochre-Bronze */
-  --color-limestone: #f3f1ec;
-  --color-ivory: #fcfbf9;
-  --color-linen: #eae6dd;
-  --color-hairline: #dad4c8;
+  --color-workspace: #f1f4f8;
+  --color-panel: #ffffff;
+  --color-recessed: #e6ebf2;
+  --color-line: #d4dce6;
 
-  --color-ink: #1c1b22;
-  --color-ink-muted: #545260;
+  --color-command: #0d1526;
+  --color-command-border: #1e293b;
+  --color-lightbox: #080d17;
 
-  --color-aubergine: #3b2b54;
-  --color-aubergine-hover: #2d2042;
-  --color-aubergine-soft: #f0ecf6;
-  --color-aubergine-border: #cbbfe0;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
 
-  --color-celadon: #1f5b53;
-  --color-celadon-soft: #e9f2f0;
-  --color-celadon-border: #b3d4ce;
+  --color-cobalt: #0b5ed7;
+  --color-cobalt-hover: #094db3;
+  --color-cobalt-soft: #eaf2ff;
+  --color-cobalt-border: #b8d3fe;
 
-  --color-ochre: #7a4b18;
-  --color-ochre-soft: #fbf4e6;
-  --color-ochre-border: #dfc28d;
+  --color-mint: #0f766e;
+  --color-mint-soft: #e6f6f4;
+  --color-mint-border: #99dbd4;
 
-  --color-rosewood: #7b2932;
-  --color-rosewood-soft: #fbf0f1;
-  --color-rosewood-border: #dfb0b5;
+  --color-amberink: #7c4a03;
+  --color-amberbg: #fef7e6;
+  --color-amberborder: #ebd08f;
 
-  --color-darkroom: #12151e;
+  --color-crimson: #991b1b;
+  --color-crimson-soft: #fef2f2;
+  --color-crimson-border: #fecaca;
 }
 
 @layer base {
@@ -37,10 +38,10 @@
   }
 
   body {
-    background-color: var(--color-limestone);
+    background-color: var(--color-workspace);
     color: var(--color-ink);
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-    line-height: 1.55;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -53,17 +54,16 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-aubergine);
+    outline: 2px solid var(--color-cobalt);
     outline-offset: 2px;
   }
 }
 
-.blueprint-grid {
-  background-color: #f7f5f0;
+.lab-grid-bg {
+  background-color: #f8fafc;
   background-image:
-    linear-gradient(to right, rgba(59, 43, 84, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 43, 84, 0.055) 1px, transparent 1px);
-  background-size: 20px 20px;
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
