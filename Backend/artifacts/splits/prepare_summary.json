@@ -1,0 +1,394 @@
+{
+  "datasetDir": "E:\\jeel-cdac\\ML_projects\\ChestXray\\Medical_modal_ai\\Dataset",
+  "outputDir": "E:\\jeel-cdac\\ML_projects\\ChestXray\\Medical_modal_ai\\Backend\\artifacts\\splits",
+  "seed": 42,
+  "devRatio": 0.1,
+  "uncertaintyPolicy": "U-Ignore",
+  "categories": {
+    "Sex": [
+      "Female",
+      "Male",
+      "Unknown"
+    ],
+    "Frontal/Lateral": [
+      "Frontal",
+      "Lateral",
+      "Unknown"
+    ],
+    "AP/PA": [
+      "AP",
+      "PA",
+      "Not Applicable"
+    ]
+  },
+  "counts": {
+    "trainSplitRows": 201035,
+    "trainSplitPatients": 58086,
+    "devSplitRows": 22379,
+    "devSplitPatients": 6454,
+    "validCleanRows": 234,
+    "validCleanPatients": 200
+  },
+  "leakageChecks": {
+    "trainVsValidPatientOverlap": 0,
+    "trainSplitVsDevSplitPatientOverlap": 0
+  },
+  "missingImageFiles": {
+    "trainCsvMissing": 0,
+    "trainCsvChecked": 500,
+    "validCsvMissing": 0,
+    "validCsvChecked": 234
+  },
+  "standardizedDistributions": {
+    "trainSplitSex": {
+      "Male": 119165,
+      "Female": 81869,
+      "Unknown": 1
+    },
+    "trainSplitView": {
+      "Frontal": 171862,
+      "Lateral": 29173
+    },
+    "trainSplitProjection": {
+      "AP": 145397,
+      "Not Applicable": 29190,
+      "PA": 26448
+    },
+    "trainSplitAgeMissing": 0,
+    "devSplitSex": {
+      "Male": 13471,
+      "Female": 8908
+    },
+    "devSplitProjection": {
+      "AP": 16193,
+      "Not Applicable": 3214,
+      "PA": 2972
+    },
+    "validCleanSex": {
+      "Male": 128,
+      "Female": 106
+    },
+    "validCleanProjection": {
+      "AP": 169,
+      "PA": 33,
+      "Not Applicable": 32
+    }
+  },
+  "labelAndMaskStats": {
+    "trainSplit": {
+      "totalLabelCells": 2814490,
+      "activeMaskedCells": 638464,
+      "maskedOutCells": 2176026,
+      "perLabel": {
+        "No Finding": {
+          "positives": 20102,
+          "negatives": 0,
+          "maskedOut": 180933,
+          "rawUncertain": 0,
+          "rawMissing": 180933
+        },
+        "Enlarged Cardiomediastinum": {
+          "positives": 9693,
+          "negatives": 19530,
+          "maskedOut": 171812,
+          "rawUncertain": 11077,
+          "rawMissing": 160735
+        },
+        "Cardiomegaly": {
+          "positives": 24261,
+          "negatives": 9967,
+          "maskedOut": 166807,
+          "rawUncertain": 7264,
+          "rawMissing": 159543
+        },
+        "Lung Opacity": {
+          "positives": 95065,
+          "negatives": 5927,
+          "maskedOut": 100043,
+          "rawUncertain": 5044,
+          "rawMissing": 94999
+        },
+        "Lung Lesion": {
+          "positives": 8257,
+          "negatives": 1159,
+          "maskedOut": 191619,
+          "rawUncertain": 1345,
+          "rawMissing": 190274
+        },
+        "Edema": {
+          "positives": 46985,
+          "negatives": 18629,
+          "maskedOut": 135421,
+          "rawUncertain": 11705,
+          "rawMissing": 123716
+        },
+        "Consolidation": {
+          "positives": 13395,
+          "negatives": 25184,
+          "maskedOut": 162456,
+          "rawUncertain": 25034,
+          "rawMissing": 137422
+        },
+        "Pneumonia": {
+          "positives": 5419,
+          "negatives": 2509,
+          "maskedOut": 193107,
+          "rawUncertain": 16903,
+          "rawMissing": 176204
+        },
+        "Atelectasis": {
+          "positives": 30108,
+          "negatives": 1169,
+          "maskedOut": 169758,
+          "rawUncertain": 30412,
+          "rawMissing": 139346
+        },
+        "Pneumothorax": {
+          "positives": 17385,
+          "negatives": 50555,
+          "maskedOut": 133095,
+          "rawUncertain": 2879,
+          "rawMissing": 130216
+        },
+        "Pleural Effusion": {
+          "positives": 77572,
+          "negatives": 31868,
+          "maskedOut": 91595,
+          "rawUncertain": 10498,
+          "rawMissing": 81097
+        },
+        "Pleural Other": {
+          "positives": 3189,
+          "negatives": 296,
+          "maskedOut": 197550,
+          "rawUncertain": 2360,
+          "rawMissing": 195190
+        },
+        "Fracture": {
+          "positives": 8072,
+          "negatives": 2246,
+          "maskedOut": 190717,
+          "rawUncertain": 586,
+          "rawMissing": 190131
+        },
+        "Support Devices": {
+          "positives": 104435,
+          "negatives": 5487,
+          "maskedOut": 91113,
+          "rawUncertain": 989,
+          "rawMissing": 90124
+        }
+      }
+    },
+    "devSplit": {
+      "totalLabelCells": 313306,
+      "activeMaskedCells": 71400,
+      "maskedOutCells": 241906,
+      "perLabel": {
+        "No Finding": {
+          "positives": 2279,
+          "negatives": 0,
+          "maskedOut": 20100,
+          "rawUncertain": 0,
+          "rawMissing": 20100
+        },
+        "Enlarged Cardiomediastinum": {
+          "positives": 1105,
+          "negatives": 2108,
+          "maskedOut": 19166,
+          "rawUncertain": 1326,
+          "rawMissing": 17840
+        },
+        "Cardiomegaly": {
+          "positives": 2739,
+          "negatives": 1149,
+          "maskedOut": 18491,
+          "rawUncertain": 823,
+          "rawMissing": 17668
+        },
+        "Lung Opacity": {
+          "positives": 10516,
+          "negatives": 672,
+          "maskedOut": 11191,
+          "rawUncertain": 554,
+          "rawMissing": 10637
+        },
+        "Lung Lesion": {
+          "positives": 929,
+          "negatives": 111,
+          "maskedOut": 21339,
+          "rawUncertain": 143,
+          "rawMissing": 21196
+        },
+        "Edema": {
+          "positives": 5261,
+          "negatives": 2097,
+          "maskedOut": 15021,
+          "rawUncertain": 1279,
+          "rawMissing": 13742
+        },
+        "Consolidation": {
+          "positives": 1388,
+          "negatives": 2913,
+          "maskedOut": 18078,
+          "rawUncertain": 2708,
+          "rawMissing": 15370
+        },
+        "Pneumonia": {
+          "positives": 620,
+          "negatives": 290,
+          "maskedOut": 21469,
+          "rawUncertain": 1867,
+          "rawMissing": 19602
+        },
+        "Atelectasis": {
+          "positives": 3268,
+          "negatives": 159,
+          "maskedOut": 18952,
+          "rawUncertain": 3327,
+          "rawMissing": 15625
+        },
+        "Pneumothorax": {
+          "positives": 2063,
+          "negatives": 5786,
+          "maskedOut": 14530,
+          "rawUncertain": 266,
+          "rawMissing": 14264
+        },
+        "Pleural Effusion": {
+          "positives": 8615,
+          "negatives": 3528,
+          "maskedOut": 10236,
+          "rawUncertain": 1130,
+          "rawMissing": 9106
+        },
+        "Pleural Other": {
+          "positives": 334,
+          "negatives": 20,
+          "maskedOut": 22025,
+          "rawUncertain": 293,
+          "rawMissing": 21732
+        },
+        "Fracture": {
+          "positives": 968,
+          "negatives": 266,
+          "maskedOut": 21145,
+          "rawUncertain": 56,
+          "rawMissing": 21089
+        },
+        "Support Devices": {
+          "positives": 11566,
+          "negatives": 650,
+          "maskedOut": 10163,
+          "rawUncertain": 90,
+          "rawMissing": 10073
+        }
+      }
+    },
+    "validClean": {
+      "totalLabelCells": 3276,
+      "activeMaskedCells": 3276,
+      "maskedOutCells": 0,
+      "perLabel": {
+        "No Finding": {
+          "positives": 38,
+          "negatives": 196,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Enlarged Cardiomediastinum": {
+          "positives": 109,
+          "negatives": 125,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Cardiomegaly": {
+          "positives": 68,
+          "negatives": 166,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Lung Opacity": {
+          "positives": 126,
+          "negatives": 108,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Lung Lesion": {
+          "positives": 1,
+          "negatives": 233,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Edema": {
+          "positives": 45,
+          "negatives": 189,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Consolidation": {
+          "positives": 33,
+          "negatives": 201,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Pneumonia": {
+          "positives": 8,
+          "negatives": 226,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Atelectasis": {
+          "positives": 80,
+          "negatives": 154,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Pneumothorax": {
+          "positives": 8,
+          "negatives": 226,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Pleural Effusion": {
+          "positives": 67,
+          "negatives": 167,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Pleural Other": {
+          "positives": 1,
+          "negatives": 233,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Fracture": {
+          "positives": 0,
+          "negatives": 234,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        },
+        "Support Devices": {
+          "positives": 107,
+          "negatives": 127,
+          "maskedOut": 0,
+          "rawUncertain": 0,
+          "rawMissing": 0
+        }
+      }
+    }
+  }
+}

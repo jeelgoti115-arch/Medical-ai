@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+torch
+torchvision
+pillow
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+ipykernel

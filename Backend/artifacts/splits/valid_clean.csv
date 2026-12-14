@@ -1,0 +1,235 @@
+Path,patient_id,Sex,Age,age_scaled,age_missing,Frontal/Lateral,AP/PA,No Finding,Enlarged Cardiomediastinum,Cardiomegaly,Lung Opacity,Lung Lesion,Edema,Consolidation,Pneumonia,Atelectasis,Pneumothorax,Pleural Effusion,Pleural Other,Fracture,Support Devices
+valid/patient64541/study1/view1_frontal.jpg,patient64541,Male,73,0.65,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64542/study1/view1_frontal.jpg,patient64542,Male,70,0.5,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64542/study1/view2_lateral.jpg,patient64542,Male,70,0.5,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64543/study1/view1_frontal.jpg,patient64543,Male,85,1.25,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64544/study1/view1_frontal.jpg,patient64544,Female,42,-0.9,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64545/study1/view1_frontal.jpg,patient64545,Female,55,-0.25,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64546/study1/view1_frontal.jpg,patient64546,Male,56,-0.2,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64547/study1/view1_frontal.jpg,patient64547,Male,59,-0.05,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0
+valid/patient64547/study1/view2_frontal.jpg,patient64547,Male,59,-0.05,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0
+valid/patient64547/study1/view3_lateral.jpg,patient64547,Male,59,-0.05,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0
+valid/patient64548/study1/view1_frontal.jpg,patient64548,Female,53,-0.35,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64549/study1/view1_frontal.jpg,patient64549,Female,32,-1.4,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64550/study1/view1_frontal.jpg,patient64550,Male,34,-1.3,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64551/study1/view1_frontal.jpg,patient64551,Male,63,0.15,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64551/study1/view2_lateral.jpg,patient64551,Male,63,0.15,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64552/study1/view1_frontal.jpg,patient64552,Female,84,1.2,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64553/study1/view1_frontal.jpg,patient64553,Female,61,0.05,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64554/study1/view1_frontal.jpg,patient64554,Female,19,-2.05,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64555/study1/view1_frontal.jpg,patient64555,Male,90,1.5,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64556/study1/view1_frontal.jpg,patient64556,Male,47,-0.65,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64556/study1/view2_lateral.jpg,patient64556,Male,47,-0.65,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64557/study1/view1_frontal.jpg,patient64557,Female,48,-0.6,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64558/study1/view1_frontal.jpg,patient64558,Female,44,-0.8,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64558/study1/view2_lateral.jpg,patient64558,Female,44,-0.8,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64559/study1/view1_frontal.jpg,patient64559,Male,52,-0.4,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64559/study1/view2_lateral.jpg,patient64559,Male,52,-0.4,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64560/study1/view1_frontal.jpg,patient64560,Female,64,0.2,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64560/study1/view2_lateral.jpg,patient64560,Female,64,0.2,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64561/study1/view1_frontal.jpg,patient64561,Male,59,-0.05,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64562/study1/view1_frontal.jpg,patient64562,Male,25,-1.75,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64563/study1/view1_frontal.jpg,patient64563,Male,47,-0.65,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64564/study1/view1_frontal.jpg,patient64564,Male,71,0.55,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64565/study1/view1_frontal.jpg,patient64565,Female,81,1.05,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64566/study1/view1_frontal.jpg,patient64566,Male,58,-0.1,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64566/study1/view2_lateral.jpg,patient64566,Male,58,-0.1,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64567/study1/view1_frontal.jpg,patient64567,Male,57,-0.15,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64567/study1/view2_lateral.jpg,patient64567,Male,57,-0.15,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64568/study1/view1_frontal.jpg,patient64568,Male,23,-1.85,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64569/study1/view1_frontal.jpg,patient64569,Male,67,0.35,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64570/study1/view1_frontal.jpg,patient64570,Female,26,-1.7,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64570/study1/view2_lateral.jpg,patient64570,Female,26,-1.7,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64571/study1/view1_frontal.jpg,patient64571,Male,61,0.05,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64572/study1/view1_frontal.jpg,patient64572,Male,38,-1.1,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64573/study1/view1_frontal.jpg,patient64573,Female,68,0.4,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64574/study1/view1_frontal.jpg,patient64574,Female,51,-0.45,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64575/study1/view1_frontal.jpg,patient64575,Male,80,1.0,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64575/study1/view2_lateral.jpg,patient64575,Male,80,1.0,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64576/study1/view1_frontal.jpg,patient64576,Male,23,-1.85,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64577/study1/view1_frontal.jpg,patient64577,Female,72,0.6,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64578/study1/view1_frontal.jpg,patient64578,Female,65,0.25,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64579/study1/view1_frontal.jpg,patient64579,Male,66,0.3,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64580/study1/view1_frontal.jpg,patient64580,Male,84,1.2,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64581/study1/view1_frontal.jpg,patient64581,Male,80,1.0,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64581/study1/view3_lateral.jpg,patient64581,Male,80,1.0,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64581/study1/view2_frontal.jpg,patient64581,Male,80,1.0,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64582/study1/view1_frontal.jpg,patient64582,Female,59,-0.05,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64583/study1/view1_frontal.jpg,patient64583,Female,79,0.95,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64584/study1/view1_frontal.jpg,patient64584,Male,54,-0.3,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64584/study1/view2_lateral.jpg,patient64584,Male,54,-0.3,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64585/study1/view1_frontal.jpg,patient64585,Female,87,1.35,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64586/study1/view1_frontal.jpg,patient64586,Male,68,0.4,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64587/study1/view1_frontal.jpg,patient64587,Male,70,0.5,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64588/study1/view1_frontal.jpg,patient64588,Female,57,-0.15,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64588/study1/view2_lateral.jpg,patient64588,Female,57,-0.15,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64589/study1/view2_lateral.jpg,patient64589,Female,67,0.35,0,Lateral,Not Applicable,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64589/study1/view1_frontal.jpg,patient64589,Female,67,0.35,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64590/study1/view1_frontal.jpg,patient64590,Female,18,-2.1,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64590/study1/view2_lateral.jpg,patient64590,Female,18,-2.1,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64591/study1/view1_frontal.jpg,patient64591,Female,23,-1.85,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64592/study1/view1_frontal.jpg,patient64592,Male,48,-0.6,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64593/study1/view1_frontal.jpg,patient64593,Male,60,0.0,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64594/study1/view1_frontal.jpg,patient64594,Female,30,-1.5,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64594/study1/view2_lateral.jpg,patient64594,Female,30,-1.5,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64595/study1/view1_frontal.jpg,patient64595,Male,21,-1.95,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64595/study1/view2_lateral.jpg,patient64595,Male,21,-1.95,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64596/study1/view1_frontal.jpg,patient64596,Male,72,0.6,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64597/study1/view1_frontal.jpg,patient64597,Female,47,-0.65,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64597/study1/view2_lateral.jpg,patient64597,Female,47,-0.65,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64598/study1/view1_frontal.jpg,patient64598,Male,72,0.6,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64599/study1/view1_frontal.jpg,patient64599,Male,69,0.45,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64599/study1/view2_lateral.jpg,patient64599,Male,69,0.45,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64600/study1/view1_frontal.jpg,patient64600,Male,62,0.1,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64600/study1/view2_lateral.jpg,patient64600,Male,62,0.1,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64601/study1/view1_frontal.jpg,patient64601,Male,52,-0.4,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64602/study1/view1_frontal.jpg,patient64602,Male,81,1.05,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0
+valid/patient64603/study1/view1_frontal.jpg,patient64603,Female,85,1.25,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64604/study1/view1_frontal.jpg,patient64604,Female,35,-1.25,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0
+valid/patient64605/study1/view1_frontal.jpg,patient64605,Male,90,1.5,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64606/study1/view1_frontal.jpg,patient64606,Male,85,1.25,0,Frontal,PA,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64606/study1/view2_lateral.jpg,patient64606,Male,85,1.25,0,Lateral,Not Applicable,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64607/study1/view1_frontal.jpg,patient64607,Male,57,-0.15,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64608/study1/view1_frontal.jpg,patient64608,Male,79,0.95,0,Frontal,PA,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64608/study1/view2_lateral.jpg,patient64608,Male,79,0.95,0,Lateral,Not Applicable,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64609/study1/view1_frontal.jpg,patient64609,Male,90,1.5,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64610/study1/view1_frontal.jpg,patient64610,Male,47,-0.65,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64611/study1/view1_frontal.jpg,patient64611,Female,58,-0.1,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64612/study1/view1_frontal.jpg,patient64612,Female,64,0.2,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64613/study1/view1_frontal.jpg,patient64613,Male,30,-1.5,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64613/study1/view2_lateral.jpg,patient64613,Male,30,-1.5,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64614/study1/view1_frontal.jpg,patient64614,Male,74,0.7,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64615/study1/view1_frontal.jpg,patient64615,Male,66,0.3,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64615/study1/view2_lateral.jpg,patient64615,Male,66,0.3,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64616/study1/view1_frontal.jpg,patient64616,Male,90,1.5,0,Frontal,PA,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64616/study1/view2_lateral.jpg,patient64616,Male,90,1.5,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64616/study1/view3_lateral.jpg,patient64616,Male,90,1.5,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64617/study1/view1_frontal.jpg,patient64617,Female,56,-0.2,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64618/study1/view1_frontal.jpg,patient64618,Female,55,-0.25,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64618/study1/view2_lateral.jpg,patient64618,Female,55,-0.25,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64619/study1/view1_frontal.jpg,patient64619,Female,83,1.15,0,Frontal,PA,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64620/study1/view1_frontal.jpg,patient64620,Female,77,0.85,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64621/study1/view1_frontal.jpg,patient64621,Male,65,0.25,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64622/study1/view1_frontal.jpg,patient64622,Male,22,-1.9,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64623/study1/view1_frontal.jpg,patient64623,Male,74,0.7,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64624/study1/view1_frontal.jpg,patient64624,Female,37,-1.15,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64625/study1/view1_frontal.jpg,patient64625,Male,75,0.75,0,Frontal,PA,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64625/study1/view2_lateral.jpg,patient64625,Male,75,0.75,0,Lateral,Not Applicable,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64626/study1/view1_frontal.jpg,patient64626,Male,74,0.7,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64627/study1/view1_frontal.jpg,patient64627,Female,29,-1.55,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64628/study1/view1_frontal.jpg,patient64628,Male,65,0.25,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64629/study1/view1_frontal.jpg,patient64629,Male,49,-0.55,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64630/study1/view1_frontal.jpg,patient64630,Male,60,0.0,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64631/study1/view1_frontal.jpg,patient64631,Female,84,1.2,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64632/study1/view1_frontal.jpg,patient64632,Female,41,-0.95,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64633/study1/view1_frontal.jpg,patient64633,Female,61,0.05,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64634/study1/view1_frontal.jpg,patient64634,Male,39,-1.05,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64635/study1/view1_frontal.jpg,patient64635,Female,72,0.6,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64636/study1/view1_frontal.jpg,patient64636,Male,90,1.5,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64637/study1/view1_frontal.jpg,patient64637,Female,60,0.0,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64638/study1/view1_frontal.jpg,patient64638,Female,58,-0.1,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64639/study1/view1_frontal.jpg,patient64639,Male,74,0.7,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64640/study1/view2_lateral.jpg,patient64640,Female,85,1.25,0,Lateral,Not Applicable,0.0,1.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64640/study1/view1_frontal.jpg,patient64640,Female,85,1.25,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64641/study1/view1_frontal.jpg,patient64641,Male,50,-0.5,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64642/study1/view1_frontal.jpg,patient64642,Female,67,0.35,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64643/study1/view1_frontal.jpg,patient64643,Female,23,-1.85,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,1.0,1.0,0.0,0.0,1.0
+valid/patient64644/study1/view1_frontal.jpg,patient64644,Female,80,1.0,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64645/study1/view1_frontal.jpg,patient64645,Female,55,-0.25,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64646/study1/view1_frontal.jpg,patient64646,Female,44,-0.8,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64647/study1/view1_frontal.jpg,patient64647,Female,23,-1.85,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64648/study1/view1_frontal.jpg,patient64648,Male,67,0.35,0,Frontal,AP,0.0,1.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64649/study1/view1_frontal.jpg,patient64649,Male,56,-0.2,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64650/study1/view1_frontal.jpg,patient64650,Female,86,1.3,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64651/study1/view1_frontal.jpg,patient64651,Female,63,0.15,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64652/study1/view1_frontal.jpg,patient64652,Male,45,-0.75,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0
+valid/patient64653/study1/view1_frontal.jpg,patient64653,Female,45,-0.75,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64654/study1/view1_frontal.jpg,patient64654,Male,45,-0.75,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64655/study1/view1_frontal.jpg,patient64655,Male,46,-0.7,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64656/study1/view1_frontal.jpg,patient64656,Male,80,1.0,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64657/study1/view1_frontal.jpg,patient64657,Female,39,-1.05,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64658/study1/view1_frontal.jpg,patient64658,Male,55,-0.25,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64659/study1/view1_frontal.jpg,patient64659,Female,62,0.1,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64660/study1/view1_frontal.jpg,patient64660,Female,72,0.6,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64661/study1/view1_frontal.jpg,patient64661,Female,54,-0.3,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64662/study1/view1_frontal.jpg,patient64662,Female,45,-0.75,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64663/study1/view1_frontal.jpg,patient64663,Female,32,-1.4,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64664/study1/view1_frontal.jpg,patient64664,Male,60,0.0,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64665/study1/view1_frontal.jpg,patient64665,Female,62,0.1,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64666/study1/view1_frontal.jpg,patient64666,Male,22,-1.9,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64667/study1/view1_frontal.jpg,patient64667,Male,48,-0.6,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64668/study1/view1_frontal.jpg,patient64668,Female,50,-0.5,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64669/study1/view1_frontal.jpg,patient64669,Male,55,-0.25,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64670/study1/view1_frontal.jpg,patient64670,Male,73,0.65,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64671/study1/view1_frontal.jpg,patient64671,Female,47,-0.65,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64672/study1/view1_frontal.jpg,patient64672,Male,71,0.55,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64673/study1/view1_frontal.jpg,patient64673,Male,55,-0.25,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64674/study1/view1_frontal.jpg,patient64674,Male,73,0.65,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64675/study1/view1_frontal.jpg,patient64675,Male,68,0.4,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64676/study1/view1_frontal.jpg,patient64676,Female,88,1.4,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64676/study1/view2_lateral.jpg,patient64676,Female,88,1.4,0,Lateral,Not Applicable,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64677/study1/view1_frontal.jpg,patient64677,Female,64,0.2,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64678/study1/view1_frontal.jpg,patient64678,Female,48,-0.6,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64679/study1/view1_frontal.jpg,patient64679,Female,55,-0.25,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0
+valid/patient64680/study1/view1_frontal.jpg,patient64680,Male,19,-2.05,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64681/study1/view1_frontal.jpg,patient64681,Female,85,1.25,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64682/study1/view1_frontal.jpg,patient64682,Male,62,0.1,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64683/study1/view1_frontal.jpg,patient64683,Female,79,0.95,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64684/study1/view1_frontal.jpg,patient64684,Male,52,-0.4,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64685/study1/view1_frontal.jpg,patient64685,Male,25,-1.75,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64686/study1/view1_frontal.jpg,patient64686,Female,78,0.9,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64687/study1/view1_frontal.jpg,patient64687,Male,59,-0.05,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64688/study1/view1_frontal.jpg,patient64688,Female,31,-1.45,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64689/study1/view1_frontal.jpg,patient64689,Female,66,0.3,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64690/study1/view1_frontal.jpg,patient64690,Female,84,1.2,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64691/study1/view1_frontal.jpg,patient64691,Female,72,0.6,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64692/study1/view1_frontal.jpg,patient64692,Male,42,-0.9,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64693/study1/view1_frontal.jpg,patient64693,Female,67,0.35,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64694/study1/view1_frontal.jpg,patient64694,Female,79,0.95,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64695/study1/view1_frontal.jpg,patient64695,Male,63,0.15,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64696/study1/view1_frontal.jpg,patient64696,Female,31,-1.45,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64697/study1/view1_frontal.jpg,patient64697,Male,72,0.6,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64698/study1/view1_frontal.jpg,patient64698,Male,35,-1.25,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64699/study1/view1_frontal.jpg,patient64699,Female,79,0.95,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64700/study1/view1_frontal.jpg,patient64700,Male,79,0.95,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64701/study1/view1_frontal.jpg,patient64701,Male,51,-0.45,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64702/study1/view1_frontal.jpg,patient64702,Female,87,1.35,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64703/study1/view1_frontal.jpg,patient64703,Female,90,1.5,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64704/study1/view1_frontal.jpg,patient64704,Female,77,0.85,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64705/study1/view1_frontal.jpg,patient64705,Female,72,0.6,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64705/study1/view2_lateral.jpg,patient64705,Female,72,0.6,0,Lateral,Not Applicable,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64706/study1/view1_frontal.jpg,patient64706,Female,63,0.15,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64707/study1/view1_frontal.jpg,patient64707,Male,47,-0.65,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64708/study1/view1_frontal.jpg,patient64708,Male,90,1.5,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64709/study1/view1_frontal.jpg,patient64709,Female,65,0.25,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64710/study1/view1_frontal.jpg,patient64710,Male,58,-0.1,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64711/study1/view1_frontal.jpg,patient64711,Female,80,1.0,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,1.0
+valid/patient64712/study1/view1_frontal.jpg,patient64712,Female,75,0.75,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64713/study1/view1_frontal.jpg,patient64713,Female,76,0.8,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64714/study1/view1_frontal.jpg,patient64714,Male,63,0.15,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64715/study1/view1_frontal.jpg,patient64715,Male,81,1.05,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,1.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64716/study1/view1_frontal.jpg,patient64716,Female,68,0.4,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64717/study1/view1_frontal.jpg,patient64717,Male,90,1.5,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64718/study1/view1_frontal.jpg,patient64718,Male,83,1.15,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+valid/patient64719/study1/view1_frontal.jpg,patient64719,Male,68,0.4,0,Frontal,AP,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64720/study1/view1_frontal.jpg,patient64720,Female,77,0.85,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64721/study1/view1_frontal.jpg,patient64721,Male,67,0.35,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64722/study1/view1_frontal.jpg,patient64722,Female,81,1.05,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64723/study1/view1_frontal.jpg,patient64723,Male,77,0.85,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64724/study1/view1_frontal.jpg,patient64724,Female,54,-0.3,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64725/study1/view1_frontal.jpg,patient64725,Male,75,0.75,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0
+valid/patient64726/study1/view1_frontal.jpg,patient64726,Male,60,0.0,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64727/study1/view1_frontal.jpg,patient64727,Female,59,-0.05,0,Frontal,AP,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64728/study1/view1_frontal.jpg,patient64728,Male,76,0.8,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64729/study1/view1_frontal.jpg,patient64729,Male,72,0.6,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64730/study1/view1_frontal.jpg,patient64730,Female,36,-1.2,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64731/study1/view1_frontal.jpg,patient64731,Male,60,0.0,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64732/study1/view1_frontal.jpg,patient64732,Female,49,-0.55,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64733/study1/view1_frontal.jpg,patient64733,Male,87,1.35,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64734/study1/view1_frontal.jpg,patient64734,Male,45,-0.75,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64735/study1/view1_frontal.jpg,patient64735,Female,63,0.15,0,Frontal,AP,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64736/study1/view1_frontal.jpg,patient64736,Female,57,-0.15,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64737/study1/view1_frontal.jpg,patient64737,Male,65,0.25,0,Frontal,AP,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64738/study1/view1_frontal.jpg,patient64738,Male,71,0.55,0,Frontal,AP,0.0,1.0,1.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+valid/patient64739/study1/view1_frontal.jpg,patient64739,Female,45,-0.75,0,Frontal,AP,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+valid/patient64740/study1/view1_frontal.jpg,patient64740,Male,90,1.5,0,Frontal,AP,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
