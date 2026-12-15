@@ -16,9 +16,11 @@ import {
 
 const VIEWER_FILTERS = [
   { id: 'standard', label: 'Standard', cssFilter: 'none' },
-  { id: 'contrast', label: 'High contrast', cssFilter: 'contrast(1.35) brightness(1.04)' },
-  { id: 'inverted', label: 'Inverted', cssFilter: 'invert(1) contrast(1.1)' },
+  { id: 'contrast', label: 'Contrast+', cssFilter: 'contrast(1.38) brightness(1.04)' },
+  { id: 'inverted', label: 'Invert', cssFilter: 'invert(1) contrast(1.12)' },
 ]
+
+const ZOOM_LEVELS = [1, 1.5, 2]
 
 const SEX_OPTIONS = [
   { value: 'Unknown', label: 'Not provided' },
@@ -61,7 +63,7 @@ function SegmentedGroup({ id, label, options, value, disabled, onChange }) {
               className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-all truncate ${
                 active
                   ? 'bg-cobalt text-white shadow-xs'
-                  : 'text-ink-soft hover:text-ink hover:bg-white/70'
+                  : 'text-ink-soft hover:text-ink hover:bg-white/80'
               } disabled:opacity-50`}
             >
               {opt.label}
@@ -84,16 +86,25 @@ export default function ImageUploadCard({
   onRemoveImage,
   onClearError,
   onMetadataChange,
+  onResetMetadata,
   onAnalyze,
 }) {
   const fileInputRef = useRef(null)
   const dragDepthRef = useRef(0)
   const [isDragging, setIsDragging] = useState(false)
   const [viewerMode, setViewerMode] = useState('standard')
+  const [zoomLevel, setZoomLevel] = useState(1)
 
   const isBackendConnected = apiStatus === API_STATUS.CONNECTED
   const canAnalyze =
     Boolean(selectedImage) && !metadataError && isBackendConnected && !isAnalyzing
+
+  const activeFieldCount = [
+    metadata.age !== '',
+    metadata.sex !== 'Unknown',
+    metadata.viewPosition !== 'Unknown',
+    metadata.viewPosition !== 'Lateral' && metadata.projection !== 'Unknown',
+  ].filter(Boolean).length
 
   const openFilePicker = () => {
     if (isAnalyzing) return
@@ -103,6 +114,7 @@ export default function ImageUploadCard({
   const handleInputChange = (event) => {
     const file = event.target.files?.[0]
     if (file) {
+      setZoomLevel(1)
       onSelectFile(file)
     }
     event.target.value = ''
@@ -142,6 +154,7 @@ export default function ImageUploadCard({
 
     const files = event.dataTransfer?.files
     if (files && files.length > 0) {
+      setZoomLevel(1)
       onSelectFile(files[0])
     }
   }
@@ -174,12 +187,12 @@ export default function ImageUploadCard({
     <div className="flex flex-col gap-5">
       {/* Modality 1: Radiograph Lightbox Card */}
       <section
-        className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+        className="bg-panel border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col"
         aria-labelledby="upload-card-title"
       >
-        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/80">
           <div className="flex items-center gap-2.5">
-            <span className="h-6 w-6 rounded-md bg-cobalt text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+            <span className="h-6 w-6 rounded-md bg-cobalt text-white font-mono text-xs font-bold inline-flex items-center justify-center shadow-xs">
               01
             </span>
             <div>
@@ -252,14 +265,20 @@ export default function ImageUploadCard({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
-              <div
-                className={`h-12 w-12 rounded-2xl border flex items-center justify-center transition-colors ${
-                  isDragging
-                    ? 'bg-cobalt border-cobalt text-white'
-                    : 'bg-white border-line text-cobalt shadow-xs'
-                }`}
-              >
-                <UploadIcon size={21} />
+              <div className="relative">
+                <span
+                  className="absolute -inset-2 rounded-full bg-cobalt/10"
+                  aria-hidden="true"
+                />
+                <div
+                  className={`relative h-12 w-12 rounded-2xl border flex items-center justify-center transition-colors ${
+                    isDragging
+                      ? 'bg-cobalt border-cobalt text-white'
+                      : 'bg-white border-line text-cobalt shadow-xs'
+                  }`}
+                >
+                  <UploadIcon size={21} />
+                </div>
               </div>
 
               <div className="flex flex-col gap-1 max-w-xs">
@@ -282,9 +301,17 @@ export default function ImageUploadCard({
                 Select image file
               </button>
 
-              <p className="text-[11px] font-mono text-ink-soft">
-                Accepted: .png, .jpg, .jpeg · Max {formatFileSize(MAX_FILE_SIZE_BYTES)}
-              </p>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-[11px] font-mono text-ink-soft">
+                <span className="px-2 py-0.5 rounded bg-white border border-line">
+                  PNG / JPEG
+                </span>
+                <span className="px-2 py-0.5 rounded bg-white border border-line">
+                  Max {formatFileSize(MAX_FILE_SIZE_BYTES)}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-white border border-line">
+                  224×224 RGB pipeline
+                </span>
+              </div>
             </div>
           ) : (
             <div
@@ -296,40 +323,94 @@ export default function ImageUploadCard({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
-              {/* Lightbox Filter Toolbar */}
+              {/* Lightbox Filter & Zoom Toolbar */}
               <div className="px-3 py-2 bg-command text-slate-200 border-b border-command-border flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-slate-300">
                   <SlidersIcon size={13} />
-                  Preview filter
+                  Viewer
                 </span>
-                <div className="flex items-center gap-1" role="group" aria-label="Lightbox display filter">
-                  {VIEWER_FILTERS.map((flt) => {
-                    const active = viewerMode === flt.id
-                    return (
-                      <button
-                        key={flt.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setViewerMode(flt.id)}
-                        className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                          active
-                            ? 'bg-cobalt text-white'
-                            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                        }`}
-                      >
-                        {flt.label}
-                      </button>
-                    )
-                  })}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className="flex items-center gap-0.5 bg-slate-900/80 p-0.5 rounded-md border border-slate-700/80"
+                    role="group"
+                    aria-label="Lightbox display filter"
+                  >
+                    {VIEWER_FILTERS.map((flt) => {
+                      const active = viewerMode === flt.id
+                      return (
+                        <button
+                          key={flt.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setViewerMode(flt.id)}
+                          className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
+                            active
+                              ? 'bg-cobalt text-white'
+                              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                          }`}
+                        >
+                          {flt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div
+                    className="flex items-center gap-0.5 bg-slate-900/80 p-0.5 rounded-md border border-slate-700/80"
+                    role="group"
+                    aria-label="Lightbox zoom level"
+                  >
+                    {ZOOM_LEVELS.map((z) => {
+                      const active = zoomLevel === z
+                      return (
+                        <button
+                          key={z}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setZoomLevel(z)}
+                          className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-semibold transition-colors ${
+                            active
+                              ? 'bg-sky-500/30 text-sky-200 border border-sky-400/40'
+                              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                          }`}
+                        >
+                          {z}×
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div className="relative bg-lightbox flex items-center justify-center min-h-[250px] max-h-[360px] p-4">
+              <div className="relative bg-lightbox flex items-center justify-center min-h-[250px] max-h-[360px] p-4 overflow-auto">
+                {/* Subtle PACS viewfinder ticks */}
+                <span
+                  className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 border-t border-l border-sky-400/40"
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 border-t border-r border-sky-400/40"
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b border-l border-sky-400/40"
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b border-r border-sky-400/40"
+                  aria-hidden="true"
+                />
+
                 <img
                   src={selectedImage.previewUrl}
                   alt={`Selected radiograph preview: ${selectedImage.file.name}`}
-                  style={{ filter: activeFilter.cssFilter }}
-                  className="max-w-full max-h-[330px] w-auto h-auto object-contain rounded-sm transition-all"
+                  style={{
+                    filter: activeFilter.cssFilter,
+                    transform: `scale(${zoomLevel})`,
+                    transformOrigin: 'center center',
+                  }}
+                  className="max-w-full max-h-[324px] w-auto h-auto object-contain rounded-sm transition-transform duration-200"
                 />
                 {isDragging && (
                   <div className="absolute inset-0 bg-cobalt/80 flex items-center justify-center p-4">
@@ -397,7 +478,10 @@ export default function ImageUploadCard({
                   <button
                     type="button"
                     className="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-line text-ink-soft hover:bg-crimson-soft hover:text-crimson hover:border-crimson-border disabled:opacity-50 transition-colors"
-                    onClick={onRemoveImage}
+                    onClick={() => {
+                      setZoomLevel(1)
+                      onRemoveImage()
+                    }}
                     disabled={isAnalyzing}
                   >
                     Remove
@@ -411,12 +495,12 @@ export default function ImageUploadCard({
 
       {/* Modality 2: Segmented Clinical Metadata Card + Submit CTA */}
       <section
-        className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+        className="bg-panel border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col"
         aria-labelledby="metadata-card-title"
       >
-        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div className="px-5 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-slate-50/80">
           <div className="flex items-center gap-2.5">
-            <span className="h-6 w-6 rounded-md bg-mint text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+            <span className="h-6 w-6 rounded-md bg-mint text-white font-mono text-xs font-bold inline-flex items-center justify-center shadow-xs">
               02
             </span>
             <div>
@@ -429,9 +513,21 @@ export default function ImageUploadCard({
             </div>
           </div>
 
-          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-white border border-line text-ink-soft">
-            Non-identifying only
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-white border border-line text-ink-soft">
+              {activeFieldCount}/4 set
+            </span>
+            {activeFieldCount > 0 && (
+              <button
+                type="button"
+                disabled={isAnalyzing}
+                onClick={onResetMetadata}
+                className="px-2 py-0.5 rounded text-[11px] font-semibold text-cobalt hover:bg-cobalt-soft disabled:opacity-50 transition-colors"
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="p-5 flex flex-col gap-4">
@@ -504,7 +600,7 @@ export default function ImageUploadCard({
           <div className="flex flex-col gap-2 pt-1">
             <button
               type="button"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors bg-cobalt text-white hover:bg-cobalt-hover shadow-xs disabled:bg-recessed disabled:text-ink-soft disabled:border disabled:border-line disabled:shadow-none"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors bg-cobalt text-white hover:bg-cobalt-hover shadow-sm disabled:bg-recessed disabled:text-ink-soft disabled:border disabled:border-line disabled:shadow-none"
               disabled={!canAnalyze}
               aria-busy={isAnalyzing}
               onClick={onAnalyze}

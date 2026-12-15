@@ -37,7 +37,12 @@ function getStatusBadgeConfig(apiStatus) {
   }
 }
 
-export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
+export default function Header({
+  apiStatus,
+  apiConfigured,
+  apiBackbone,
+  onRetryHealth,
+}) {
   const statusConfig = getStatusBadgeConfig(apiStatus)
 
   return (
@@ -45,15 +50,15 @@ export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
       <header className="bg-command text-white border-b border-command-border">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-xl bg-cobalt/20 border border-cobalt/50 text-sky-300 flex items-center justify-center shrink-0">
-              <BrandMarkIcon size={21} />
+            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-sky-500/25 to-indigo-500/25 border border-sky-400/35 text-sky-300 flex items-center justify-center shrink-0 shadow-xs">
+              <BrandMarkIcon size={22} />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-base sm:text-lg font-semibold tracking-tight text-white">
                   Multimodal Medical AI Decision Support System
                 </h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-400/15 border border-sky-400/30 text-sky-200">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-400/15 border border-sky-400/30 text-sky-200">
                   Research prototype
                 </span>
               </div>
@@ -63,7 +68,13 @@ export default function Header({ apiStatus, apiConfigured, onRetryHealth }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5" aria-label="System status">
+          <div className="flex flex-wrap items-center gap-2" aria-label="System status">
+            {apiStatus === API_STATUS.CONNECTED && apiBackbone && (
+              <span className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-slate-800/90 border border-slate-700 text-sky-200">
+                Backbone: {apiBackbone}
+              </span>
+            )}
+
             <span
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${statusConfig.classes}`}
               role="status"

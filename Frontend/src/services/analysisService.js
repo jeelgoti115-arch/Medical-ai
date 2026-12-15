@@ -74,6 +74,7 @@ export async function checkBackendHealth({ signal } = {}) {
         status: API_STATUS.UNAVAILABLE,
         configured: true,
         detail: `Health check returned HTTP ${response.status}.`,
+        backbone: null,
         trainingSummary: null,
       }
     }
@@ -84,6 +85,7 @@ export async function checkBackendHealth({ signal } = {}) {
         status: API_STATUS.UNAVAILABLE,
         configured: true,
         detail: 'Backend responded, but did not report connected status.',
+        backbone: null,
         trainingSummary: null,
       }
     }
@@ -93,6 +95,7 @@ export async function checkBackendHealth({ signal } = {}) {
         status: API_STATUS.MODEL_NOT_LOADED,
         configured: true,
         detail: 'Backend API is reachable, but no trained model checkpoint is loaded.',
+        backbone: null,
         trainingSummary: null,
       }
     }
@@ -101,6 +104,7 @@ export async function checkBackendHealth({ signal } = {}) {
       status: API_STATUS.CONNECTED,
       configured: true,
       detail: 'Backend API and multimodal model are ready.',
+      backbone: typeof payload?.backbone === 'string' ? payload.backbone : null,
       trainingSummary: payload?.trainingSummary || null,
     }
   } catch (err) {
@@ -111,6 +115,7 @@ export async function checkBackendHealth({ signal } = {}) {
       status: API_STATUS.UNAVAILABLE,
       configured: true,
       detail: 'Could not reach the configured backend API.',
+      backbone: null,
       trainingSummary: null,
     }
   }

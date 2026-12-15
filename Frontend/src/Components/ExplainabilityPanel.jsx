@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { InfoCircleIcon, LayersIcon } from './Icons'
 
 export default function ExplainabilityPanel({
@@ -7,16 +8,18 @@ export default function ExplainabilityPanel({
   samplePreviewActive,
   hasRealResult,
 }) {
+  const [compareMode, setCompareMode] = useState('split')
+  const [focusSource, setFocusSource] = useState('gradcam')
   const showSample = samplePreviewActive && !hasRealResult && !isAnalyzing
 
   return (
     <section
-      className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+      className="bg-panel border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col"
       aria-labelledby="explainability-card-title"
     >
-      <div className="px-5 py-3.5 border-b border-line bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-5 py-3.5 border-b border-line bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-6 rounded-md bg-slate-700 text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+          <span className="h-6 w-6 rounded-md bg-slate-700 text-white font-mono text-xs font-bold inline-flex items-center justify-center shadow-xs">
             04
           </span>
           <div>
@@ -32,6 +35,39 @@ export default function ExplainabilityPanel({
             </p>
           </div>
         </div>
+
+        {!isAnalyzing && hasRealResult && explanation && (
+          <div
+            role="group"
+            aria-label="Explainability layout mode"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-recessed/70 border border-line"
+          >
+            <button
+              type="button"
+              aria-pressed={compareMode === 'split'}
+              onClick={() => setCompareMode('split')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                compareMode === 'split'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              Side-by-Side
+            </button>
+            <button
+              type="button"
+              aria-pressed={compareMode === 'focus'}
+              onClick={() => setCompareMode('focus')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                compareMode === 'focus'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              Focus View
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="p-5 flex flex-col gap-4">
@@ -73,39 +109,100 @@ export default function ExplainabilityPanel({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {selectedImage && (
-                <div className="rounded-xl border border-line overflow-hidden bg-white">
-                  <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-ink-soft">
-                    Original input
+            {compareMode === 'split' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {selectedImage && (
+                  <div className="rounded-xl border border-line overflow-hidden bg-white">
+                    <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-ink-soft">
+                      Original input
+                    </div>
+                    <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[210px]">
+                      <img
+                        src={selectedImage.previewUrl}
+                        alt={`Original radiograph input: ${selectedImage.file.name}`}
+                        className="max-h-[230px] w-auto object-contain rounded-sm"
+                      />
+                    </div>
                   </div>
-                  <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[200px]">
+                )}
+
+                <div
+                  className={`rounded-xl border border-line overflow-hidden bg-white ${
+                    selectedImage ? '' : 'sm:col-span-2'
+                  }`}
+                >
+                  <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-cobalt">
+                    Grad-CAM overlay{' '}
+                    {explanation.targetLabel ? `· ${explanation.targetLabel}` : ''}
+                  </div>
+                  <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[210px]">
                     <img
-                      src={selectedImage.previewUrl}
-                      alt={`Original radiograph input: ${selectedImage.file.name}`}
-                      className="max-h-[220px] w-auto object-contain rounded-sm"
+                      src={explanation.imageUrl}
+                      alt="Qualitative model attribution visualization returned by backend"
+                      className="max-h-[230px] w-auto object-contain rounded-sm"
                     />
                   </div>
                 </div>
-              )}
-
-              <div
-                className={`rounded-xl border border-line overflow-hidden bg-white ${
-                  selectedImage ? '' : 'sm:col-span-2'
-                }`}
-              >
-                <div className="px-3 py-1.5 bg-workspace border-b border-line text-[11px] font-mono font-semibold text-cobalt">
-                  Grad-CAM overlay {explanation.targetLabel ? `· ${explanation.targetLabel}` : ''}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-line overflow-hidden bg-white">
+                <div className="px-3 py-2 bg-command text-slate-200 border-b border-command-border flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono font-semibold text-sky-200">
+                    {focusSource === 'gradcam'
+                      ? `Grad-CAM overlay${explanation.targetLabel ? ` · ${explanation.targetLabel}` : ''}`
+                      : 'Original radiograph'}
+                  </span>
+                  {selectedImage && (
+                    <div
+                      role="group"
+                      aria-label="Toggle between Grad-CAM and original image"
+                      className="inline-flex items-center gap-1 bg-slate-900/80 p-0.5 rounded-md border border-slate-700"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={focusSource === 'gradcam'}
+                        onClick={() => setFocusSource('gradcam')}
+                        className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
+                          focusSource === 'gradcam'
+                            ? 'bg-cobalt text-white'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Grad-CAM
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={focusSource === 'original'}
+                        onClick={() => setFocusSource('original')}
+                        className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
+                          focusSource === 'original'
+                            ? 'bg-cobalt text-white'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Original
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div className="bg-lightbox flex items-center justify-center p-2.5 min-h-[200px]">
+
+                <div className="bg-lightbox flex items-center justify-center p-3 min-h-[260px]">
                   <img
-                    src={explanation.imageUrl}
-                    alt="Qualitative model attribution visualization returned by backend"
-                    className="max-h-[220px] w-auto object-contain rounded-sm"
+                    src={
+                      focusSource === 'original' && selectedImage
+                        ? selectedImage.previewUrl
+                        : explanation.imageUrl
+                    }
+                    alt={
+                      focusSource === 'original'
+                        ? 'Original radiograph input'
+                        : 'Qualitative model attribution visualization returned by backend'
+                    }
+                    className="max-h-[300px] w-auto object-contain rounded-sm"
                   />
                 </div>
               </div>
-            </div>
+            )}
 
             <p className="text-xs text-ink-soft leading-relaxed">{explanation.note}</p>
           </>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { API_STATUS, SAMPLE_PREVIEW_DATA } from '../services/analysisService'
 import {
   AlertTriangleIcon,
@@ -6,6 +7,14 @@ import {
   InfoCircleIcon,
   RefreshIcon,
 } from './Icons'
+
+const CHEXPERT5_SET = new Set([
+  'Cardiomegaly',
+  'Edema',
+  'Consolidation',
+  'Atelectasis',
+  'Pleural Effusion',
+])
 
 function summarizeMetadata(metadata) {
   const parts = []
@@ -41,27 +50,36 @@ export default function ResultsPanel({
   onRetryAnalysis,
   onRetryHealth,
 }) {
+  const [scoreFilter, setScoreFilter] = useState('all')
+
   const showSample = samplePreviewActive && !analysisResult && !isAnalyzing
-  const displayedScores = analysisResult
+  const allScores = analysisResult
     ? analysisResult.scores
     : showSample
       ? SAMPLE_PREVIEW_DATA.scores
       : null
 
+  const filteredScores = allScores
+    ? scoreFilter === 'top5'
+      ? allScores.slice(0, 5)
+      : scoreFilter === 'chexpert5' && analysisResult
+        ? allScores.filter((item) => CHEXPERT5_SET.has(item.label))
+        : allScores
+    : null
+
   const isConnected = apiStatus === API_STATUS.CONNECTED
   const metadataSummary = summarizeMetadata(metadata)
-  const topFinding =
-    displayedScores && displayedScores.length > 0 ? displayedScores[0] : null
+  const topFinding = allScores && allScores.length > 0 ? allScores[0] : null
 
   return (
     <section
-      className="bg-panel border border-line rounded-2xl shadow-xs overflow-hidden flex flex-col"
+      className="bg-panel border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col"
       aria-labelledby="results-card-title"
       aria-busy={isAnalyzing}
     >
-      <div className="px-5 py-3.5 border-b border-line bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 py-3.5 border-b border-line bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-6 rounded-md bg-command text-white font-mono text-xs font-bold inline-flex items-center justify-center">
+          <span className="h-6 w-6 rounded-md bg-command text-white font-mono text-xs font-bold inline-flex items-center justify-center shadow-xs">
             03
           </span>
           <div>
@@ -181,9 +199,8 @@ export default function ResultsPanel({
             </div>
           )}
 
-        {!isAnalyzing && displayedScores && (
+        {!isAnalyzing && filteredScores && (
           <>
-            {/* Analytical Telemetry Summary Strip */}
             {topFinding && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl bg-workspace border border-line p-3 flex flex-col gap-0.5">
@@ -210,10 +227,16 @@ export default function ResultsPanel({
 
                 <div className="rounded-xl bg-workspace border border-line p-3 flex flex-col gap-0.5">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-ink-soft">
-                    Findings scored
+                    Checkpoint scope
                   </span>
                   <span className="text-sm font-semibold text-ink">
-                    {displayedScores.length} CheXpert labels
+                    {showSample
+                      ? 'Sample UI'
+                      : trainingSummary?.isFullDatasetRun
+                        ? 'Full dataset'
+                        : trainingSummary
+                          ? `${trainingSummary.trainSamples} rows · Epoch ${trainingSummary.epochsCompleted}`
+                          : `${allScores.length} labels`}
                   </span>
                   <span className="font-mono text-[11px] text-ink-soft truncate">
                     {analysisResult?.modelId || 'Static UI sample'}
@@ -222,29 +245,73 @@ export default function ResultsPanel({
               </div>
             )}
 
-            {/* 2-Column Analytical Findings Matrix */}
+            {/* Score Subset Filter Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-ink-soft">
+                Showing {filteredScores.length} of {allScores.length} findings
+              </span>
+              <div
+                role="group"
+                aria-label="Filter model scores"
+                className="inline-flex items-center gap-1 p-1 rounded-xl bg-recessed/70 border border-line"
+              >
+                {[
+                  { id: 'all', label: `All (${allScores.length})` },
+                  { id: 'top5', label: 'Top 5' },
+                  ...(analysisResult ? [{ id: 'chexpert5', label: 'CheXpert-5' }] : []),
+                ].map((tab) => {
+                  const active = scoreFilter === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setScoreFilter(tab.id)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        active
+                          ? 'bg-white text-ink shadow-xs'
+                          : 'text-ink-soft hover:text-ink'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
             <ul
               className="grid grid-cols-1 md:grid-cols-2 gap-2.5"
               aria-label="Model scores by finding"
             >
-              {displayedScores.map((item) => {
+              {filteredScores.map((item) => {
                 const clamped = Math.min(1, Math.max(0, item.score))
                 const widthPercent = `${Math.round(clamped * 100)}%`
+                const isProminentScore = clamped >= 0.5
                 return (
                   <li
                     key={item.label}
-                    className="rounded-xl border border-line bg-white px-3.5 py-2.5 flex flex-col gap-2"
+                    className="rounded-xl border border-line bg-white px-3.5 py-2.5 flex flex-col gap-2 hover:border-cobalt/40 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-semibold text-ink truncate" title={item.label}>
+                      <span
+                        className="text-xs sm:text-sm font-semibold text-ink truncate"
+                        title={item.label}
+                      >
                         {item.label}
                       </span>
-                      <span className="shrink-0 font-mono tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-workspace border border-line text-ink">
+                      <span
+                        className={`shrink-0 font-mono tabular-nums text-xs font-semibold px-2 py-0.5 rounded border ${
+                          !showSample && isProminentScore
+                            ? 'bg-cobalt-soft border-cobalt-border text-cobalt'
+                            : 'bg-workspace border-line text-ink'
+                        }`}
+                      >
                         {clamped.toFixed(2)}
                       </span>
                     </div>
                     <div
-                      className="w-full h-1.5 bg-recessed rounded-full overflow-hidden"
+                      className="relative w-full h-1.5 bg-recessed rounded-full overflow-hidden"
                       role="meter"
                       aria-label={`${item.label} model score`}
                       aria-valuemin={0}
@@ -252,9 +319,17 @@ export default function ResultsPanel({
                       aria-valuenow={Number(clamped.toFixed(2))}
                       aria-valuetext={`${clamped.toFixed(2)} out of 1.00`}
                     >
+                      <span
+                        className="absolute top-0 bottom-0 left-1/2 w-px bg-white/70 z-10"
+                        aria-hidden="true"
+                      />
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          showSample ? 'bg-slate-500' : 'bg-cobalt'
+                          showSample
+                            ? 'bg-slate-500'
+                            : isProminentScore
+                              ? 'bg-cobalt'
+                              : 'bg-slate-400'
                         }`}
                         style={{ width: widthPercent }}
                       />
@@ -273,7 +348,7 @@ export default function ResultsPanel({
           </>
         )}
 
-        {!isAnalyzing && !displayedScores && !analysisError && (
+        {!isAnalyzing && !filteredScores && !analysisError && (
           <div className="flex flex-col gap-4">
             <div className="rounded-xl border border-dashed border-line bg-workspace/60 p-4 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">

@@ -30,6 +30,7 @@ export default function App() {
       ? 'Checking configured backend endpoint…'
       : 'No backend API endpoint is configured.',
   )
+  const [apiBackbone, setApiBackbone] = useState(null)
   const [trainingSummary, setTrainingSummary] = useState(null)
 
   const [selectedImage, setSelectedImage] = useState(null)
@@ -61,6 +62,7 @@ export default function App() {
     if (!apiConfigured) {
       setApiStatus(API_STATUS.NOT_CONNECTED)
       setApiDetail('No backend API endpoint is configured.')
+      setApiBackbone(null)
       setTrainingSummary(null)
       return
     }
@@ -75,6 +77,7 @@ export default function App() {
         if (!controller.signal.aborted) {
           setApiStatus(result.status)
           setApiDetail(result.detail)
+          setApiBackbone(result.backbone || null)
           setTrainingSummary(result.trainingSummary || null)
         }
       })
@@ -82,6 +85,7 @@ export default function App() {
         if (err?.name !== 'AbortError' && !controller.signal.aborted) {
           setApiStatus(API_STATUS.UNAVAILABLE)
           setApiDetail('Could not reach the configured backend API.')
+          setApiBackbone(null)
           setTrainingSummary(null)
         }
       })
@@ -98,6 +102,7 @@ export default function App() {
         if (!controller.signal.aborted) {
           setApiStatus(result.status)
           setApiDetail(result.detail)
+          setApiBackbone(result.backbone || null)
           setTrainingSummary(result.trainingSummary || null)
         }
       })
@@ -105,6 +110,7 @@ export default function App() {
         if (err?.name !== 'AbortError' && !controller.signal.aborted) {
           setApiStatus(API_STATUS.UNAVAILABLE)
           setApiDetail('Could not reach the configured backend API.')
+          setApiBackbone(null)
           setTrainingSummary(null)
         }
       })
@@ -205,6 +211,27 @@ export default function App() {
     setAnalysisError('')
   }, [])
 
+  const handleResetMetadata = useCallback(() => {
+    if (isAnalyzing) return
+    setMetadata(INITIAL_METADATA)
+    setAnalysisError('')
+  }, [isAnalyzing])
+
+  const handleResetSession = useCallback(() => {
+    if (isAnalyzing) return
+    selectionSeqRef.current += 1
+    if (activePreviewUrlRef.current) {
+      URL.revokeObjectURL(activePreviewUrlRef.current)
+      activePreviewUrlRef.current = null
+    }
+    setSelectedImage(null)
+    setValidationError(null)
+    setMetadata(INITIAL_METADATA)
+    setAnalysisError('')
+    setAnalysisResult(null)
+    setSamplePreviewActive(false)
+  }, [isAnalyzing])
+
   const handleAnalyze = useCallback(async () => {
     if (
       isAnalyzing ||
@@ -254,6 +281,10 @@ export default function App() {
     metadata.viewPosition !== 'Unknown' ||
     metadata.projection !== 'Unknown'
 
+  const hasSessionState = Boolean(
+    selectedImage || validationError || hasCustomMetadata || analysisResult || analysisError,
+  )
+
   const steps = [
     {
       num: '01',
@@ -292,6 +323,7 @@ export default function App() {
       <Header
         apiStatus={apiStatus}
         apiConfigured={apiConfigured}
+        apiBackbone={apiBackbone}
         onRetryHealth={runHealthCheck}
       />
 
@@ -308,40 +340,53 @@ export default function App() {
             </p>
           </div>
 
-          <ol
-            aria-label="Workflow progress"
-            className="flex flex-wrap items-center gap-2 text-xs"
-          >
-            {steps.map((step) => {
-              const stepStyle =
-                step.state === 'done'
-                  ? 'bg-mint-soft border-mint-border text-mint'
-                  : step.state === 'active'
-                    ? 'bg-cobalt-soft border-cobalt-border text-cobalt'
-                    : 'bg-workspace border-line text-ink-soft'
+          <div className="flex flex-wrap items-center gap-2">
+            <ol
+              aria-label="Workflow progress"
+              className="flex flex-wrap items-center gap-2 text-xs"
+            >
+              {steps.map((step) => {
+                const stepStyle =
+                  step.state === 'done'
+                    ? 'bg-mint-soft border-mint-border text-mint'
+                    : step.state === 'active'
+                      ? 'bg-cobalt-soft border-cobalt-border text-cobalt'
+                      : 'bg-workspace border-line text-ink-soft'
 
-              const numStyle =
-                step.state === 'done'
-                  ? 'bg-mint text-white'
-                  : step.state === 'active'
-                    ? 'bg-cobalt text-white'
-                    : 'bg-recessed text-ink-soft'
+                const numStyle =
+                  step.state === 'done'
+                    ? 'bg-mint text-white'
+                    : step.state === 'active'
+                      ? 'bg-cobalt text-white'
+                      : 'bg-recessed text-ink-soft'
 
-              return (
-                <li
-                  key={step.num}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-semibold ${stepStyle}`}
-                >
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${numStyle}`}
+                return (
+                  <li
+                    key={step.num}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-semibold ${stepStyle}`}
                   >
-                    {step.num}
-                  </span>
-                  <span>{step.label}</span>
-                </li>
-              )
-            })}
-          </ol>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${numStyle}`}
+                    >
+                      {step.num}
+                    </span>
+                    <span>{step.label}</span>
+                  </li>
+                )
+              })}
+            </ol>
+
+            {hasSessionState && (
+              <button
+                type="button"
+                disabled={isAnalyzing}
+                onClick={handleResetSession}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-line bg-white text-ink-soft hover:bg-workspace hover:text-ink disabled:opacity-50 transition-colors"
+              >
+                Reset session
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -361,6 +406,7 @@ export default function App() {
             onRemoveImage={handleRemoveImage}
             onClearError={handleClearError}
             onMetadataChange={handleMetadataChange}
+            onResetMetadata={handleResetMetadata}
             onAnalyze={handleAnalyze}
           />
         </div>
