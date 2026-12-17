@@ -114,7 +114,7 @@ class TestBackendAPI(unittest.TestCase):
         self.assertTrue(payload["connected"])
         self.assertTrue(payload["modelLoaded"])
         self.assertEqual(payload["status"], "ok")
-        self.assertEqual(payload["backbone"], "densenet121")
+        self.assertEqual(payload["backbone"], "resnet50")
         self.assertEqual(payload["modalities"], ["image", "tabular_metadata"])
         self.assertIsNotNone(payload["trainingSummary"])
 

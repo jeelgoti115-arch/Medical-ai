@@ -66,7 +66,7 @@ class ModelRuntime:
             return
 
         checkpoint = torch.load(target_path, map_location=self.device, weights_only=False)
-        backbone = checkpoint.get("backbone", "densenet121")
+        backbone = checkpoint.get("backbone", "resnet50")
         mode = checkpoint.get("mode", "multimodal")
         tabular_dim = int(checkpoint.get("tabular_dim", TABULAR_INPUT_DIM))
 

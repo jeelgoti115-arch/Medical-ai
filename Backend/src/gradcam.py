@@ -48,7 +48,7 @@ def generate_gradcam_overlay(
 ) -> dict[str, object]:
     """
     Compute qualitative Grad-CAM on the vision backbone's last convolutional block
-    (denseblock4 / layer4) and return a PNG data URL with non-clinical labeling.
+    (ResNet layer4) and return a PNG data URL with non-clinical labeling.
     """
     model.eval()
     activations: list[torch.Tensor] = []

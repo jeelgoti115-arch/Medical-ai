@@ -55,9 +55,9 @@ Build a reproducible data-preparation script extending what was explored in `tra
 ---
 
 ### Step 4 — Multimodal Model Architecture (`Backend/src/model.py`)
-1. **Modality 1 (Vision Encoder):** `DenseNet-121` (1024-dim pooled feature vector; retain `denseblock4` for Grad-CAM) or `ResNet-18` (512-dim for fast CPU prototyping).
+1. **Modality 1 (Vision Encoder):** `ResNet-50` (2048-dim pooled feature vector; retain `layer4` for Grad-CAM) or `ResNet-18` (512-dim for fast CPU prototyping).
 2. **Modality 2 (Tabular MLP Encoder):** `Linear(11 → 64) → LayerNorm → GELU → Dropout(0.15) → Linear(64 → 64) → GELU`.
-3. **Fusion & Prediction Head:** Concatenate `[vision_features, tabular_features]` (`1088-dim`) → `Linear(1088 → 256) → LayerNorm → GELU → Dropout(0.2) → Linear(256 → 14)` raw logits (`Sigmoid` applied at inference).
+3. **Fusion & Prediction Head:** Concatenate `[vision_features, tabular_features]` (`2112-dim` for ResNet-50) → `Linear(in → 256) → LayerNorm → GELU → Dropout(0.2) → Linear(256 → 14)` raw logits (`Sigmoid` applied at inference).
 
 ---done
 
@@ -74,7 +74,7 @@ Build a reproducible data-preparation script extending what was explored in `tra
 ---
 
 ### Step 6 — Qualitative Grad-CAM Explainability (`Backend/src/gradcam.py`)
-1. Register forward and backward hooks on the vision backbone's last convolutional block (`denseblock4` / `layer4`), always removing hooks in a `finally` block.
+1. Register forward and backward hooks on the vision backbone's last convolutional block (`layer4`), always removing hooks in a `finally` block.
 2. Backpropagate the highest-scoring clinical finding (excluding `No Finding`).
 3. Resize the normalized CAM overlay (`<= 512px`), blend smoothly over the grayscale radiograph, and return a PNG `data:image/png;base64,...` URL labeled as a **qualitative visualization — not a validated clinical explanation**.
 

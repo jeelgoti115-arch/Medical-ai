@@ -30,7 +30,7 @@ from src.prepare_data import normalize_uncertainty_policy
 
 # Default training configuration (used directly when running `python train.py` with no flags)
 DEFAULT_MODE = "multimodal"
-DEFAULT_BACKBONE = "densenet121"
+DEFAULT_BACKBONE = "resnet50"
 DEFAULT_EPOCHS = 2
 DEFAULT_BATCH_SIZE = 64
 DEFAULT_LR = 3e-4
@@ -432,7 +432,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--backbone",
-        choices=["densenet121", "resnet18"],
+        choices=["resnet50", "resnet18"],
         default=DEFAULT_BACKBONE,
     )
     parser.add_argument("--pretrained", action="store_true")

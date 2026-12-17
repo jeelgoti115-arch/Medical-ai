@@ -30,7 +30,7 @@ Medical_modal_ai/
 │   │   ├── config.py                   # Paths, 14 CheXpert labels, tabular categories, constants
 │   │   ├── prepare_data.py             # Cleaning, patient-grouped split, loss_mask generation
 │   │   ├── dataset.py                  # CheXpertMultimodalDataset, transforms, 11-dim encoder
-│   │   ├── model.py                    # MultimodalChestXrayNet (DenseNet-121 / ResNet-18 + MLP)
+│   │   ├── model.py                    # MultimodalChestXrayNet (ResNet-50 / ResNet-18 + MLP)
 │   │   └── gradcam.py                  # Hook-based qualitative Grad-CAM PNG overlay generator
 │   ├── tests/
 │   │   └── test_api.py                 # End-to-end API unittest suite (6 tests)
@@ -94,13 +94,13 @@ Medical_modal_ai/
 ### Multimodal Model Architecture (`Backend/src/model.py`)
 `MultimodalChestXrayNet` fuses two branches (`mode="multimodal"`, plus `mode="image_only"` for ablation):
 1. **Modality 1 — Vision Encoder:**
-   - `densenet121` *(default)*: `1024`-dim pooled feature vector; `gradcam_target_layer = vision_features.denseblock4`.
+   - `resnet50` *(default)*: `2048`-dim pooled feature vector; `gradcam_target_layer = vision_features[-1]` (`layer4`).
    - `resnet18`: `512`-dim pooled feature vector; `gradcam_target_layer = vision_features[-1]` (`layer4`).
 2. **Modality 2 — Tabular MLP Encoder:**
    - Takes an **11-dim `float32` vector**: `[age_scaled, age_missing, sex_one_hot(3), view_one_hot(3), projection_one_hot(3)]`.
    - `Linear(11 → 64) → LayerNorm → GELU → Dropout(0.15) → Linear(64 → 64) → GELU`.
 3. **Fusion & Output Head:**
-   - Concatenates `[vision_emb, tab_emb]` (`1088`-dim for DenseNet-121, `576`-dim for ResNet-18) → `Linear(in → 256) → LayerNorm → GELU → Dropout(0.20) → Linear(256 → 14)` raw logits.
+   - Concatenates `[vision_emb, tab_emb]` (`2112`-dim for ResNet-50, `576`-dim for ResNet-18) → `Linear(in → 256) → LayerNorm → GELU → Dropout(0.20) → Linear(256 → 14)` raw logits.
    - `Sigmoid` is applied at evaluation and inference to yield `0.00–1.00` model scores.
 
 ### Qualitative Grad-CAM (`Backend/src/gradcam.py`)
@@ -165,7 +165,7 @@ What this script does:
 #### Built-In Training Defaults (No CLI Flags Required)
 Defaults are defined at the top of `Backend/train.py`:
 - `DEFAULT_MODE = "multimodal"`
-- `DEFAULT_BACKBONE = "densenet121"`
+- `DEFAULT_BACKBONE = "resnet50"`
 - `DEFAULT_EPOCHS = 10`
 - `DEFAULT_BATCH_SIZE = 32`
 - `DEFAULT_LR = 3e-4`
@@ -198,15 +198,15 @@ jeelenv\Scripts\python.exe Backend\train.py --backbone resnet18 --epochs 1 --max
 jeelenv\Scripts\python.exe Backend\train.py --mode ablation --backbone resnet18 --epochs 10 --max-train-samples 264 --max-val-samples 64 --batch-size 16
 
 # 3. Full dataset run on CUDA GPU (201,035 train rows / 22,379 dev rows / 234 valid rows)
-python Backend/train.py --mode multimodal --backbone densenet121 --epochs 50 --batch-size 32 --num-workers 4
+python Backend/train.py --mode multimodal --backbone resnet50 --epochs 50 --batch-size 32 --num-workers 4
 
 # 4. Disable pos_weight or quiet batch progress bars
 python Backend/train.py --no-use-pos-weight --verbose 0
 ```
-*(Available CLI flags: `--mode [multimodal|image_only|ablation]`, `--backbone [densenet121|resnet18]`, `--pretrained`, `--uncertainty-policy`, `--use-pos-weight` / `--no-use-pos-weight`, `--pos-weight-max`, `--epochs`, `--batch-size`, `--lr`, `--seed`, `--max-train-samples`, `--max-val-samples`, `--num-workers`, `--verbose [0|1]`, `--dataset-dir`, `--splits-dir`, `--output`.)*
+*(Available CLI flags: `--mode [multimodal|image_only|ablation]`, `--backbone [resnet50|resnet18]`, `--pretrained`, `--uncertainty-policy`, `--use-pos-weight` / `--no-use-pos-weight`, `--pos-weight-max`, `--epochs`, `--batch-size`, `--lr`, `--seed`, `--max-train-samples`, `--max-val-samples`, `--num-workers`, `--verbose [0|1]`, `--dataset-dir`, `--splits-dir`, `--output`.)*
 
 #### Current Saved Artifact Status (`isFullDatasetRun: false`)
-- **`Backend/artifacts/multimodal_chexpert.pt`** (`training_summary.json`): CPU subset run (`128` train / `64` dev / `234` valid, `1` epoch, `densenet121`, `U-Ignore`, `usePosWeight=true`) — `trainLoss: 0.6168`, `devLoss: 0.5113`, `devMacroAuroc: 0.6979`, `devMacroAuprc: 0.7931`, `validChexpert5Auroc: 0.5797`.
+- **`Backend/artifacts/multimodal_chexpert.pt`** (`training_summary.json`): CPU subset run (`64` train / `32` dev / `234` valid, `1` epoch, `resnet50`, `U-Ignore`, `usePosWeight=true`) — `trainLoss: 0.7202`, `devLoss: 0.6026`, `devMacroAuroc: 0.4697`, `devMacroAuprc: 0.6604`, `validChexpert5Auroc: 0.5126`.
 - **`Backend/artifacts/ablation_summary.json`**: `1`-epoch `resnet18` subset comparison (`128` train / `64` dev / `234` valid) — `imageOnly` `validChexpert5Auroc: 0.6165` vs. `multimodal` `validChexpert5Auroc: 0.6358`.
 - When a subset checkpoint is loaded, the Frontend displays a **Subset research checkpoint** notice automatically.
 
