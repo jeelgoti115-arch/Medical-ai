@@ -3,8 +3,10 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import random
+import sys
 import time
 
 import numpy as np
@@ -25,6 +27,40 @@ from src.config import (
 from src.dataset import CheXpertMultimodalDataset
 from src.model import MultimodalChestXrayNet
 from src.prepare_data import normalize_uncertainty_policy
+
+# Default training configuration (used directly when running `python train.py` with no flags)
+DEFAULT_MODE = "multimodal"
+DEFAULT_BACKBONE = "densenet121"
+DEFAULT_EPOCHS = 10
+DEFAULT_BATCH_SIZE = 32
+DEFAULT_LR = 3e-4
+DEFAULT_UNCERTAINTY_POLICY = "U-Ignore"
+DEFAULT_USE_POS_WEIGHT = True
+DEFAULT_POS_WEIGHT_MAX = 10.0
+DEFAULT_SEED = 42
+DEFAULT_NUM_WORKERS = 0 if os.name == "nt" else 4
+DEFAULT_VERBOSE = 1
+
+
+def _render_progress_bar(
+    prefix: str,
+    step: int,
+    total: int,
+    loss_val: float,
+    elapsed: float,
+    width: int = 24,
+) -> None:
+    ratio = min(1.0, step / max(1, total))
+    filled = int(round(width * ratio))
+    bar = "=" * filled + ("." * (width - filled))
+    pct = ratio * 100.0
+    eta = (elapsed / step) * (total - step) if step > 0 and total > step else 0.0
+    msg = (
+        f"\r{prefix} [{bar}] {step}/{total} ({pct:5.1f}%) | "
+        f"loss={loss_val:.4f} | elapsed={elapsed:.1f}s | eta={eta:.1f}s"
+    )
+    sys.stdout.write(msg)
+    sys.stdout.flush()
 
 
 def set_seed(seed: int) -> None:
@@ -259,13 +295,25 @@ def train_single_run(
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     output_checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
+    total_batches = len(train_loader)
+    if args.verbose >= 1:
+        print(
+            f"[{mode}] Starting training | device={device} | backbone={args.backbone} | "
+            f"epochs={args.epochs} | batch_size={args.batch_size} | "
+            f"train_samples={len(train_ds)} ({total_batches} batches/epoch) | "
+            f"dev_samples={len(dev_ds)} | valid_samples={len(valid_ds)} | "
+            f"pos_weight={args.use_pos_weight}",
+            flush=True,
+        )
+
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         model.train()
         running_loss = 0.0
         batches = 0
+        log_interval = max(1, total_batches // 40)
 
-        for images, tabular, targets, mask in train_loader:
+        for batch_idx, (images, tabular, targets, mask) in enumerate(train_loader, start=1):
             images = images.to(device)
             tabular_in = tabular.to(device) if mode == "multimodal" else None
             targets = targets.to(device)
@@ -283,18 +331,37 @@ def train_single_run(
             running_loss += float(loss.item())
             batches += 1
 
+            if args.verbose >= 1 and (
+                batch_idx == 1 or batch_idx % log_interval == 0 or batch_idx == total_batches
+            ):
+                _render_progress_bar(
+                    prefix=f"[{mode}] Epoch {epoch}/{args.epochs}",
+                    step=batch_idx,
+                    total=total_batches,
+                    loss_val=running_loss / batches,
+                    elapsed=time.time() - t0,
+                )
+
+        if args.verbose >= 1:
+            sys.stdout.write("\n")
+            sys.stdout.flush()
+
         scheduler.step()
         train_loss = round(running_loss / max(1, batches), 4)
+
+        if args.verbose >= 1:
+            print(f"[{mode}] Epoch {epoch}/{args.epochs} evaluating dev & valid...", flush=True)
 
         dev_metrics = evaluate(model, dev_loader, device, mode=mode, pos_weight=pos_weight)
         valid_metrics = evaluate(model, valid_loader, device, mode=mode, pos_weight=pos_weight)
         elapsed = round(time.time() - t0, 1)
 
         print(
-            f"[{mode}] Epoch {epoch}/{args.epochs} ({elapsed}s) | "
+            f"[{mode}] Epoch {epoch}/{args.epochs} completed ({elapsed}s) | "
             f"train_loss={train_loss:.4f} | dev_loss={dev_metrics['loss']:.4f} | "
             f"dev_auroc={dev_metrics['macroAuroc']} | dev_auprc={dev_metrics['macroAuprc']} | "
-            f"valid_chex5_auroc={valid_metrics['chexpert5Auroc']}"
+            f"valid_chex5_auroc={valid_metrics['chexpert5Auroc']}",
+            flush=True,
         )
 
         # Rank checkpoints by dev macro AUROC if available, otherwise negative dev loss
@@ -351,7 +418,7 @@ def train_single_run(
     return best_summary
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Train, ablate, and evaluate CheXpert image-only vs multimodal models."
     )
@@ -361,25 +428,30 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--mode",
         choices=["multimodal", "image_only", "ablation"],
-        default="multimodal",
+        default=DEFAULT_MODE,
     )
     parser.add_argument(
         "--backbone",
         choices=["densenet121", "resnet18"],
-        default="densenet121",
+        default=DEFAULT_BACKBONE,
     )
     parser.add_argument("--pretrained", action="store_true")
-    parser.add_argument("--uncertainty-policy", default="U-Ignore")
-    parser.add_argument("--use-pos-weight", action="store_true")
-    parser.add_argument("--pos-weight-max", type=float, default=10.0)
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--lr", type=float, default=3e-4)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--uncertainty-policy", default=DEFAULT_UNCERTAINTY_POLICY)
+    parser.add_argument(
+        "--use-pos-weight",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_USE_POS_WEIGHT,
+    )
+    parser.add_argument("--pos-weight-max", type=float, default=DEFAULT_POS_WEIGHT_MAX)
+    parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
+    parser.add_argument("--lr", type=float, default=DEFAULT_LR)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--num-workers", type=int, default=0)
-    return parser.parse_args()
+    parser.add_argument("--num-workers", type=int, default=DEFAULT_NUM_WORKERS)
+    parser.add_argument("--verbose", type=int, choices=[0, 1], default=DEFAULT_VERBOSE)
+    return parser.parse_args(argv)
 
 
 def main() -> None:
