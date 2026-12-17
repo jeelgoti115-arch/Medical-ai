@@ -32,13 +32,13 @@ from src.prepare_data import normalize_uncertainty_policy
 DEFAULT_MODE = "multimodal"
 DEFAULT_BACKBONE = "densenet121"
 DEFAULT_EPOCHS = 10
-DEFAULT_BATCH_SIZE = 32
+DEFAULT_BATCH_SIZE = 64
 DEFAULT_LR = 3e-4
 DEFAULT_UNCERTAINTY_POLICY = "U-Ignore"
 DEFAULT_USE_POS_WEIGHT = True
 DEFAULT_POS_WEIGHT_MAX = 10.0
 DEFAULT_SEED = 42
-DEFAULT_NUM_WORKERS = 0 if os.name == "nt" else 4
+DEFAULT_NUM_WORKERS = 0 if os.name == "nt" else 8
 DEFAULT_VERBOSE = 1
 
 
