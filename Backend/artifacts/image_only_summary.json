@@ -1,6 +1,6 @@
 {
-  "trainedAt": "2026-12-14T05:45:59.535154+00:00",
-  "device": "cpu",
+  "trainedAt": "2026-12-22T18:59:11.888351+00:00",
+  "device": "cuda",
   "mode": "image_only",
   "backbone": "resnet18",
   "pretrained": false,
@@ -8,20 +8,23 @@
   "usePosWeight": true,
   "posWeightMax": 10.0,
   "seed": 42,
-  "epochsCompleted": 1,
-  "trainSamples": 128,
+  "epochsCompleted": 4,
+  "trainSamples": 264,
   "devSamples": 64,
   "validSamples": 234,
   "isFullDatasetRun": false,
-  "trainLoss": 0.635,
-  "devLoss": 0.6026,
-  "devMacroAuroc": 0.4698,
-  "devMacroAuprc": 0.7016,
+  "trainLoss": 0.4177,
+  "trainAccuracy": 0.8341,
+  "devLoss": 0.4779,
+  "devAccuracy": 0.8558,
+  "devMacroAuroc": 0.7651,
+  "devMacroAuprc": 0.8477,
   "devEvaluableClasses": 8,
-  "validLoss": 0.9156,
-  "validChexpert5Auroc": 0.6165,
-  "validMacroAuroc": 0.595,
-  "validMacroAuprc": 0.2903,
+  "validLoss": 1.1275,
+  "validAccuracy": 0.3843,
+  "validChexpert5Auroc": 0.7106,
+  "validMacroAuroc": 0.6009,
+  "validMacroAuprc": 0.3562,
   "perClassDevMetrics": {
     "No Finding": {
       "auroc": null,
@@ -30,8 +33,8 @@
       "negatives": 0
     },
     "Enlarged Cardiomediastinum": {
-      "auroc": 0.5333,
-      "auprc": 0.7893,
+      "auroc": 1.0,
+      "auprc": 1.0,
       "positives": 5,
       "negatives": 3
     },
@@ -42,8 +45,8 @@
       "negatives": 0
     },
     "Lung Opacity": {
-      "auroc": 1.0,
-      "auprc": 1.0,
+      "auroc": 0.9,
+      "auprc": 0.9967,
       "positives": 30,
       "negatives": 1
     },
@@ -54,14 +57,14 @@
       "negatives": 0
     },
     "Edema": {
-      "auroc": 0.3841,
-      "auprc": 0.7363,
+      "auroc": 0.6667,
+      "auprc": 0.8861,
       "positives": 23,
       "negatives": 6
     },
     "Consolidation": {
-      "auroc": 0.2,
-      "auprc": 0.44,
+      "auroc": 0.5,
+      "auprc": 0.56,
       "positives": 6,
       "negatives": 5
     },
@@ -78,26 +81,26 @@
       "negatives": 0
     },
     "Pneumothorax": {
-      "auroc": 0.4667,
-      "auprc": 0.4407,
+      "auroc": 0.6833,
+      "auprc": 0.5347,
       "positives": 5,
       "negatives": 12
     },
     "Pleural Effusion": {
-      "auroc": 0.4241,
-      "auprc": 0.7896,
+      "auroc": 0.8705,
+      "auprc": 0.9709,
       "positives": 32,
       "negatives": 7
     },
     "Pleural Other": {
-      "auroc": 0.0,
-      "auprc": 0.5833,
+      "auroc": 0.5,
+      "auprc": 0.8333,
       "positives": 2,
       "negatives": 1
     },
     "Fracture": {
-      "auroc": 0.75,
-      "auprc": 0.8333,
+      "auroc": 1.0,
+      "auprc": 1.0,
       "positives": 2,
       "negatives": 2
     },
@@ -110,74 +113,74 @@
   },
   "perClassValidMetrics": {
     "No Finding": {
-      "auroc": 0.4092,
-      "auprc": 0.1408,
+      "auroc": 0.5205,
+      "auprc": 0.1605,
       "positives": 38,
       "negatives": 196
     },
     "Enlarged Cardiomediastinum": {
-      "auroc": 0.6228,
-      "auprc": 0.5948,
+      "auroc": 0.7742,
+      "auprc": 0.7437,
       "positives": 109,
       "negatives": 125
     },
     "Cardiomegaly": {
-      "auroc": 0.6165,
-      "auprc": 0.372,
+      "auroc": 0.7105,
+      "auprc": 0.4526,
       "positives": 68,
       "negatives": 166
     },
     "Lung Opacity": {
-      "auroc": 0.6089,
-      "auprc": 0.6323,
+      "auroc": 0.6994,
+      "auprc": 0.7196,
       "positives": 126,
       "negatives": 108
     },
     "Lung Lesion": {
-      "auroc": 0.9657,
-      "auprc": 0.1111,
+      "auroc": 0.5494,
+      "auprc": 0.0094,
       "positives": 1,
       "negatives": 233
     },
     "Edema": {
-      "auroc": 0.6175,
-      "auprc": 0.304,
+      "auroc": 0.7236,
+      "auprc": 0.4383,
       "positives": 45,
       "negatives": 189
     },
     "Consolidation": {
-      "auroc": 0.5996,
-      "auprc": 0.1847,
+      "auroc": 0.7764,
+      "auprc": 0.3904,
       "positives": 33,
       "negatives": 201
     },
     "Pneumonia": {
-      "auroc": 0.5426,
-      "auprc": 0.0437,
+      "auroc": 0.3838,
+      "auprc": 0.0299,
       "positives": 8,
       "negatives": 226
     },
     "Atelectasis": {
-      "auroc": 0.5907,
-      "auprc": 0.3962,
+      "auroc": 0.5934,
+      "auprc": 0.3793,
       "positives": 80,
       "negatives": 154
     },
     "Pneumothorax": {
-      "auroc": 0.6316,
-      "auprc": 0.0517,
+      "auroc": 0.667,
+      "auprc": 0.2045,
       "positives": 8,
       "negatives": 226
     },
     "Pleural Effusion": {
-      "auroc": 0.6581,
-      "auprc": 0.4008,
+      "auroc": 0.7493,
+      "auprc": 0.5805,
       "positives": 67,
       "negatives": 167
     },
     "Pleural Other": {
-      "auroc": 0.3219,
-      "auprc": 0.0063,
+      "auroc": 0.103,
+      "auprc": 0.0048,
       "positives": 1,
       "negatives": 233
     },
@@ -188,8 +191,8 @@
       "negatives": 234
     },
     "Support Devices": {
-      "auroc": 0.5493,
-      "auprc": 0.5353,
+      "auroc": 0.5607,
+      "auprc": 0.5171,
       "positives": 107,
       "negatives": 127
     }

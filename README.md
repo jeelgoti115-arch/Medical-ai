@@ -198,7 +198,7 @@ jeelenv\Scripts\python.exe Backend\train.py --backbone resnet18 --epochs 1 --max
 jeelenv\Scripts\python.exe Backend\train.py --mode ablation --backbone resnet18 --epochs 10 --max-train-samples 264 --max-val-samples 64 --batch-size 16
 
 # 3. Full dataset run on CUDA GPU (201,035 train rows / 22,379 dev rows / 234 valid rows)
-python Backend/train.py --mode multimodal --backbone resnet50 --epochs 50 --batch-size 32 --num-workers 4
+python Backend/train.py --mode multimodal --backbone resnet50 --epochs 3 --batch-size 32 --num-workers 4
 
 # 4. Disable pos_weight or quiet batch progress bars
 python Backend/train.py --no-use-pos-weight --verbose 0

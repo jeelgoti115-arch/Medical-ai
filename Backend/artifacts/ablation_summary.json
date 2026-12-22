@@ -1,23 +1,23 @@
 {
   "backbone": "resnet18",
   "seed": 42,
-  "epochs": 1,
-  "trainSamples": 128,
+  "epochs": 10,
+  "trainSamples": 264,
   "devSamples": 64,
   "validSamples": 234,
   "isFullDatasetRun": false,
   "imageOnly": {
-    "devMacroAuroc": 0.4698,
-    "devMacroAuprc": 0.7016,
+    "devMacroAuroc": 0.7651,
+    "devMacroAuprc": 0.8477,
     "devCardiomegalyAuroc": null,
-    "validChexpert5Auroc": 0.6165,
-    "validCardiomegalyAuroc": 0.6165
+    "validChexpert5Auroc": 0.7106,
+    "validCardiomegalyAuroc": 0.7105
   },
   "multimodal": {
-    "devMacroAuroc": 0.5554,
-    "devMacroAuprc": 0.7694,
+    "devMacroAuroc": 0.7651,
+    "devMacroAuprc": 0.8663,
     "devCardiomegalyAuroc": null,
-    "validChexpert5Auroc": 0.6358,
-    "validCardiomegalyAuroc": 0.6347
+    "validChexpert5Auroc": 0.7222,
+    "validCardiomegalyAuroc": 0.686
   }
 }
