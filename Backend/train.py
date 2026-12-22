@@ -31,7 +31,7 @@ from src.prepare_data import normalize_uncertainty_policy
 # Default training configuration (used directly when running `python train.py` with no flags)
 DEFAULT_MODE = "multimodal"
 DEFAULT_BACKBONE = "resnet50"
-DEFAULT_EPOCHS = 2
+DEFAULT_EPOCHS = 1
 DEFAULT_BATCH_SIZE = 64
 DEFAULT_LR = 3e-4
 DEFAULT_UNCERTAINTY_POLICY = "U-Ignore"

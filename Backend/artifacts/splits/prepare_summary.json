@@ -1,6 +1,6 @@
 {
-  "datasetDir": "E:\\jeel-cdac\\ML_projects\\ChestXray\\Medical_modal_ai\\Dataset",
-  "outputDir": "E:\\jeel-cdac\\ML_projects\\ChestXray\\Medical_modal_ai\\Backend\\artifacts\\splits",
+  "datasetDir": "D:\\Jeel-CDAC\\ML_Project\\Medical-ai\\Dataset",
+  "outputDir": "D:\\Jeel-CDAC\\ML_Project\\Medical-ai\\Backend\\artifacts\\splits",
   "seed": 42,
   "devRatio": 0.1,
   "uncertaintyPolicy": "U-Ignore",
