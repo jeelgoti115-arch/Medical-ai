@@ -8,6 +8,7 @@ from pathlib import Path
 import random
 import sys
 import time
+import torch
 
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -32,7 +33,7 @@ from src.prepare_data import normalize_uncertainty_policy
 DEFAULT_MODE = "multimodal"
 DEFAULT_BACKBONE = "resnet50"
 DEFAULT_EPOCHS = 1
-DEFAULT_BATCH_SIZE = 64
+DEFAULT_BATCH_SIZE = 32
 DEFAULT_LR = 3e-4
 DEFAULT_UNCERTAINTY_POLICY = "U-Ignore"
 DEFAULT_USE_POS_WEIGHT = True
@@ -47,6 +48,7 @@ def _render_progress_bar(
     step: int,
     total: int,
     loss_val: float,
+    accuracy_val: float | None,
     elapsed: float,
     width: int = 24,
 ) -> None:
@@ -55,12 +57,24 @@ def _render_progress_bar(
     bar = "=" * filled + ("." * (width - filled))
     pct = ratio * 100.0
     eta = (elapsed / step) * (total - step) if step > 0 and total > step else 0.0
+    accuracy = f"{accuracy_val:.4f}" if accuracy_val is not None else "n/a"
     msg = (
         f"\r{prefix} [{bar}] {step}/{total} ({pct:5.1f}%) | "
-        f"loss={loss_val:.4f} | elapsed={elapsed:.1f}s | eta={eta:.1f}s"
+        f"loss={loss_val:.4f} | accuracy={accuracy} | "
+        f"elapsed={elapsed:.1f}s | eta={eta:.1f}s"
     )
     sys.stdout.write(msg)
     sys.stdout.flush()
+
+
+def _masked_accuracy_counts(
+    probabilities: torch.Tensor,
+    targets: torch.Tensor,
+    mask: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    observed = mask > 0.5
+    correct = ((probabilities >= 0.5) == (targets >= 0.5)) & observed
+    return correct.sum(), observed.sum()
 
 
 def set_seed(seed: int) -> None:
@@ -142,6 +156,16 @@ def evaluate(
     probs_np = np.concatenate(all_probs, axis=0)
     targets_np = np.concatenate(all_targets, axis=0)
     masks_np = np.concatenate(all_masks, axis=0)
+    correct_predictions, observed_labels = _masked_accuracy_counts(
+        torch.from_numpy(probs_np),
+        torch.from_numpy(targets_np),
+        torch.from_numpy(masks_np),
+    )
+    accuracy = (
+        round(float(correct_predictions / observed_labels), 4)
+        if observed_labels.item() > 0
+        else None
+    )
 
     per_class: dict[str, dict[str, float | int | None]] = {}
     auroc_values: list[float] = []
@@ -175,6 +199,7 @@ def evaluate(
 
     return {
         "loss": round(total_loss / max(1, total_batches), 4),
+        "accuracy": accuracy,
         "macroAuroc": round(float(np.mean(auroc_values)), 4) if auroc_values else None,
         "macroAuprc": round(float(np.mean(auprc_values)), 4) if auprc_values else None,
         "chexpert5Auroc": (
@@ -311,6 +336,8 @@ def train_single_run(
         model.train()
         running_loss = 0.0
         batches = 0
+        train_correct = torch.zeros((), dtype=torch.int64, device=device)
+        train_observed = torch.zeros((), dtype=torch.int64, device=device)
         log_interval = max(1, total_batches // 40)
 
         for batch_idx, (images, tabular, targets, mask) in enumerate(train_loader, start=1):
@@ -324,6 +351,14 @@ def train_single_run(
                 logits = model(images, tabular_in)
                 loss = masked_bce_loss(logits, targets, mask, pos_weight=pos_weight)
 
+            batch_correct, batch_observed = _masked_accuracy_counts(
+                torch.sigmoid(logits.detach()),
+                targets,
+                mask,
+            )
+            train_correct += batch_correct
+            train_observed += batch_observed
+
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
@@ -334,11 +369,17 @@ def train_single_run(
             if args.verbose >= 1 and (
                 batch_idx == 1 or batch_idx % log_interval == 0 or batch_idx == total_batches
             ):
+                train_accuracy = (
+                    float(train_correct / train_observed)
+                    if train_observed.item() > 0
+                    else None
+                )
                 _render_progress_bar(
                     prefix=f"[{mode}] Epoch {epoch}/{args.epochs}",
                     step=batch_idx,
                     total=total_batches,
                     loss_val=running_loss / batches,
+                    accuracy_val=train_accuracy,
                     elapsed=time.time() - t0,
                 )
 
@@ -348,6 +389,11 @@ def train_single_run(
 
         scheduler.step()
         train_loss = round(running_loss / max(1, batches), 4)
+        train_accuracy = (
+            round(float(train_correct / train_observed), 4)
+            if train_observed.item() > 0
+            else None
+        )
 
         if args.verbose >= 1:
             print(f"[{mode}] Epoch {epoch}/{args.epochs} evaluating dev & valid...", flush=True)
@@ -358,8 +404,10 @@ def train_single_run(
 
         print(
             f"[{mode}] Epoch {epoch}/{args.epochs} completed ({elapsed}s) | "
-            f"train_loss={train_loss:.4f} | dev_loss={dev_metrics['loss']:.4f} | "
+            f"train_loss={train_loss:.4f} | train_accuracy={train_accuracy} | "
+            f"dev_loss={dev_metrics['loss']:.4f} | dev_accuracy={dev_metrics['accuracy']} | "
             f"dev_auroc={dev_metrics['macroAuroc']} | dev_auprc={dev_metrics['macroAuprc']} | "
+            f"valid_accuracy={valid_metrics['accuracy']} | "
             f"valid_chex5_auroc={valid_metrics['chexpert5Auroc']}",
             flush=True,
         )
@@ -387,11 +435,14 @@ def train_single_run(
             "validSamples": len(valid_ds),
             "isFullDatasetRun": args.max_train_samples is None and args.max_val_samples is None,
             "trainLoss": train_loss,
+            "trainAccuracy": train_accuracy,
             "devLoss": dev_metrics["loss"],
+            "devAccuracy": dev_metrics["accuracy"],
             "devMacroAuroc": dev_metrics["macroAuroc"],
             "devMacroAuprc": dev_metrics["macroAuprc"],
             "devEvaluableClasses": dev_metrics["evaluableClasses"],
             "validLoss": valid_metrics["loss"],
+            "validAccuracy": valid_metrics["accuracy"],
             "validChexpert5Auroc": valid_metrics["chexpert5Auroc"],
             "validMacroAuroc": valid_metrics["macroAuroc"],
             "validMacroAuprc": valid_metrics["macroAuprc"],
