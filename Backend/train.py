@@ -3,12 +3,12 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import random
 import sys
 import time
-import torch
 
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -32,11 +32,16 @@ from src.prepare_data import normalize_uncertainty_policy
 # Default training configuration (used directly when running `python train.py` with no flags)
 DEFAULT_MODE = "multimodal"
 DEFAULT_BACKBONE = "resnet50"
-DEFAULT_EPOCHS = 1
+DEFAULT_PRETRAINED = True
+DEFAULT_EPOCHS = 5
 DEFAULT_BATCH_SIZE = 32
-DEFAULT_LR = 3e-4
-DEFAULT_UNCERTAINTY_POLICY = "U-Ignore"
-DEFAULT_USE_POS_WEIGHT = True
+DEFAULT_LR = 1e-4
+DEFAULT_HEAD_LR_MULT = 3.0
+DEFAULT_WEIGHT_DECAY = 1e-4
+DEFAULT_LABEL_SMOOTHING = 0.02
+DEFAULT_GRAD_CLIP_NORM = 1.0
+DEFAULT_UNCERTAINTY_POLICY = "U-Zeros"
+DEFAULT_USE_POS_WEIGHT = False
 DEFAULT_POS_WEIGHT_MAX = 10.0
 DEFAULT_SEED = 42
 DEFAULT_NUM_WORKERS = 0 if os.name == "nt" else 8
@@ -111,7 +116,10 @@ def masked_bce_loss(
     targets: torch.Tensor,
     mask: torch.Tensor,
     pos_weight: torch.Tensor | None = None,
+    label_smoothing: float = 0.0,
 ) -> torch.Tensor:
+    if label_smoothing > 0.0:
+        targets = targets * (1.0 - label_smoothing) + 0.5 * label_smoothing
     per_elem = F.binary_cross_entropy_with_logits(
         logits,
         targets,
@@ -129,7 +137,6 @@ def evaluate(
     loader: DataLoader,
     device: torch.device,
     mode: str,
-    pos_weight: torch.Tensor | None = None,
 ) -> dict[str, object]:
     model.eval()
     total_loss = 0.0
@@ -145,7 +152,7 @@ def evaluate(
         mask = mask.to(device)
 
         logits = model(images, tabular_in)
-        loss = masked_bce_loss(logits, targets, mask, pos_weight=pos_weight)
+        loss = masked_bce_loss(logits, targets, mask, pos_weight=None, label_smoothing=0.0)
         total_loss += float(loss.item())
         total_batches += 1
 
@@ -218,7 +225,6 @@ def build_datasets(args: argparse.Namespace) -> tuple[
     CheXpertMultimodalDataset,
 ]:
     policy = normalize_uncertainty_policy(args.uncertainty_policy)
-    use_npz = policy == "ignore"
 
     train_csv = args.splits_dir / "train_split.csv"
     dev_csv = args.splits_dir / "dev_split.csv"
@@ -234,27 +240,30 @@ def build_datasets(args: argparse.Namespace) -> tuple[
         dataset_dir=args.dataset_dir,
         is_train=True,
         uncertainty_policy=policy,
-        targets_npz_path=(args.splits_dir / "train_targets_mask.npz") if use_npz else None,
+        targets_npz_path=args.splits_dir / "train_targets_mask.npz",
         max_samples=args.max_train_samples,
         seed=args.seed,
+        drop_invalid_age=True,
     )
     dev_ds = CheXpertMultimodalDataset(
         csv_path=dev_csv,
         dataset_dir=args.dataset_dir,
         is_train=False,
         uncertainty_policy=policy,
-        targets_npz_path=(args.splits_dir / "dev_targets_mask.npz") if use_npz else None,
+        targets_npz_path=args.splits_dir / "dev_targets_mask.npz",
         max_samples=args.max_val_samples,
         seed=args.seed,
+        drop_invalid_age=True,
     )
     valid_ds = CheXpertMultimodalDataset(
         csv_path=valid_csv,
         dataset_dir=args.dataset_dir,
         is_train=False,
         uncertainty_policy=policy,
-        targets_npz_path=(args.splits_dir / "valid_targets_mask.npz") if use_npz else None,
+        targets_npz_path=args.splits_dir / "valid_targets_mask.npz",
         max_samples=None,
         seed=args.seed,
+        drop_invalid_age=True,
     )
     return train_ds, dev_ds, valid_ds
 
@@ -308,10 +317,29 @@ def train_single_run(
         mode=mode,
     ).to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=max(1, args.epochs)
+    backbone_params = list(model.vision_features.parameters())
+    head_params = [
+        p for name, p in model.named_parameters() if not name.startswith("vision_features.")
+    ]
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": backbone_params, "lr": args.lr},
+            {"params": head_params, "lr": args.lr * DEFAULT_HEAD_LR_MULT},
+        ],
+        weight_decay=args.weight_decay,
     )
+
+    total_batches = len(train_loader)
+    total_steps = max(1, total_batches * args.epochs)
+    warmup_steps = min(max(1, int(0.05 * total_steps)), total_steps // 2) if total_steps > 10 else 0
+
+    def _lr_lambda(step: int) -> float:
+        if warmup_steps > 0 and step < warmup_steps:
+            return float(step + 1) / float(warmup_steps)
+        progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+        return 0.01 + 0.99 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
+
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=_lr_lambda)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     best_score = -float("inf")
@@ -320,11 +348,12 @@ def train_single_run(
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     output_checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
-    total_batches = len(train_loader)
     if args.verbose >= 1:
         print(
             f"[{mode}] Starting training | device={device} | backbone={args.backbone} | "
-            f"epochs={args.epochs} | batch_size={args.batch_size} | "
+            f"pretrained={args.pretrained} | policy={args.uncertainty_policy} | "
+            f"epochs={args.epochs} | batch_size={args.batch_size} | lr={args.lr} | "
+            f"label_smoothing={args.label_smoothing} | "
             f"train_samples={len(train_ds)} ({total_batches} batches/epoch) | "
             f"dev_samples={len(dev_ds)} | valid_samples={len(valid_ds)} | "
             f"pos_weight={args.use_pos_weight}",
@@ -349,7 +378,13 @@ def train_single_run(
             optimizer.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", enabled=use_amp):
                 logits = model(images, tabular_in)
-                loss = masked_bce_loss(logits, targets, mask, pos_weight=pos_weight)
+                loss = masked_bce_loss(
+                    logits,
+                    targets,
+                    mask,
+                    pos_weight=pos_weight,
+                    label_smoothing=args.label_smoothing,
+                )
 
             batch_correct, batch_observed = _masked_accuracy_counts(
                 torch.sigmoid(logits.detach()),
@@ -360,8 +395,14 @@ def train_single_run(
             train_observed += batch_observed
 
             scaler.scale(loss).backward()
+            if args.grad_clip_norm > 0.0:
+                scaler.unscale_(optimizer)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip_norm)
+            old_scale = scaler.get_scale()
             scaler.step(optimizer)
             scaler.update()
+            if not use_amp or scaler.get_scale() >= old_scale:
+                scheduler.step()
 
             running_loss += float(loss.item())
             batches += 1
@@ -387,7 +428,6 @@ def train_single_run(
             sys.stdout.write("\n")
             sys.stdout.flush()
 
-        scheduler.step()
         train_loss = round(running_loss / max(1, batches), 4)
         train_accuracy = (
             round(float(train_correct / train_observed), 4)
@@ -398,8 +438,8 @@ def train_single_run(
         if args.verbose >= 1:
             print(f"[{mode}] Epoch {epoch}/{args.epochs} evaluating dev & valid...", flush=True)
 
-        dev_metrics = evaluate(model, dev_loader, device, mode=mode, pos_weight=pos_weight)
-        valid_metrics = evaluate(model, valid_loader, device, mode=mode, pos_weight=pos_weight)
+        dev_metrics = evaluate(model, dev_loader, device, mode=mode)
+        valid_metrics = evaluate(model, valid_loader, device, mode=mode)
         elapsed = round(time.time() - t0, 1)
 
         print(
@@ -407,7 +447,7 @@ def train_single_run(
             f"train_loss={train_loss:.4f} | train_accuracy={train_accuracy} | "
             f"dev_loss={dev_metrics['loss']:.4f} | dev_accuracy={dev_metrics['accuracy']} | "
             f"dev_auroc={dev_metrics['macroAuroc']} | dev_auprc={dev_metrics['macroAuprc']} | "
-            f"valid_accuracy={valid_metrics['accuracy']} | "
+            f"valid_loss={valid_metrics['loss']:.4f} | valid_accuracy={valid_metrics['accuracy']} | "
             f"valid_chex5_auroc={valid_metrics['chexpert5Auroc']}",
             flush=True,
         )
@@ -428,6 +468,9 @@ def train_single_run(
             "uncertaintyPolicy": args.uncertainty_policy,
             "usePosWeight": args.use_pos_weight,
             "posWeightMax": args.pos_weight_max if args.use_pos_weight else None,
+            "labelSmoothing": args.label_smoothing,
+            "lr": args.lr,
+            "gradClipNorm": args.grad_clip_norm,
             "seed": args.seed,
             "epochsCompleted": epoch,
             "trainSamples": len(train_ds),
@@ -483,10 +526,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--backbone",
-        choices=["resnet50", "resnet18"],
+        choices=["resnet50", "resnet18", "densenet121"],
         default=DEFAULT_BACKBONE,
     )
-    parser.add_argument("--pretrained", action="store_true")
+    parser.add_argument(
+        "--pretrained",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_PRETRAINED,
+    )
     parser.add_argument("--uncertainty-policy", default=DEFAULT_UNCERTAINTY_POLICY)
     parser.add_argument(
         "--use-pos-weight",
@@ -497,6 +544,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--lr", type=float, default=DEFAULT_LR)
+    parser.add_argument("--weight-decay", type=float, default=DEFAULT_WEIGHT_DECAY)
+    parser.add_argument("--label-smoothing", type=float, default=DEFAULT_LABEL_SMOOTHING)
+    parser.add_argument("--grad-clip-norm", type=float, default=DEFAULT_GRAD_CLIP_NORM)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)

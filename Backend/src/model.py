@@ -16,7 +16,7 @@ from src.config import CHEXPERT_LABELS, TABULAR_INPUT_DIM
 class MultimodalChestXrayNet(nn.Module):
     """
     Late-fusion multimodal network combining a chest radiograph CNN backbone
-    (ResNet-50 or ResNet-18) with a 2-layer tabular metadata MLP.
+    (ResNet-50, ResNet-18, or DenseNet-121) with a 2-layer tabular metadata MLP.
     """
 
     def __init__(
@@ -36,30 +36,38 @@ class MultimodalChestXrayNet(nn.Module):
         self.num_classes = num_classes
         self.tabular_dim = tabular_dim
 
-        resnet_builders = {
+        backbone_builders = {
             "resnet50": (models.resnet50, models.ResNet50_Weights.DEFAULT),
             "resnet18": (models.resnet18, models.ResNet18_Weights.DEFAULT),
+            "densenet121": (models.densenet121, models.DenseNet121_Weights.DEFAULT),
         }
-        if backbone not in resnet_builders:
+        if backbone not in backbone_builders:
             raise ValueError(
-                f"Unsupported backbone '{backbone}'. Choose 'resnet50' or 'resnet18'."
+                f"Unsupported backbone '{backbone}'. Choose 'resnet50', 'resnet18', or 'densenet121'."
             )
 
-        builder, default_weights = resnet_builders[backbone]
+        builder, default_weights = backbone_builders[backbone]
         weights = default_weights if pretrained else None
         net = builder(weights=weights)
-        self.vision_features = nn.Sequential(
-            net.conv1,
-            net.bn1,
-            net.relu,
-            net.maxpool,
-            net.layer1,
-            net.layer2,
-            net.layer3,
-            net.layer4,
-        )
+        if backbone == "densenet121":
+            self.vision_features = nn.Sequential(
+                net.features,
+                nn.ReLU(inplace=True),
+            )
+            self.vision_dim = net.classifier.in_features  # 1024
+        else:
+            self.vision_features = nn.Sequential(
+                net.conv1,
+                net.bn1,
+                net.relu,
+                net.maxpool,
+                net.layer1,
+                net.layer2,
+                net.layer3,
+                net.layer4,
+            )
+            self.vision_dim = net.fc.in_features  # 2048 (ResNet-50) or 512 (ResNet-18)
         self.vision_pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.vision_dim = net.fc.in_features  # 2048 (ResNet-50) or 512 (ResNet-18)
         self.gradcam_target_layer = self.vision_features[-1]
 
         if self.mode == "multimodal":
@@ -77,11 +85,11 @@ class MultimodalChestXrayNet(nn.Module):
             fusion_in_dim = self.vision_dim
 
         self.fusion_head = nn.Sequential(
-            nn.Linear(fusion_in_dim, 256),
-            nn.LayerNorm(256),
+            nn.Linear(fusion_in_dim, 512),
+            nn.LayerNorm(512),
             nn.GELU(),
-            nn.Dropout(0.2),
-            nn.Linear(256, num_classes),
+            nn.Dropout(0.3),
+            nn.Linear(512, num_classes),
         )
 
     def forward(

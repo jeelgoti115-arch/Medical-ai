@@ -114,11 +114,11 @@ def standardize_metadata(df: pd.DataFrame) -> pd.DataFrame:
 
 def build_target_and_mask_arrays(
     df: pd.DataFrame,
-    uncertainty_policy: str = "ignore",
+    uncertainty_policy: str = "zeros",
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Build float32 (targets, loss_mask) matrices of shape [N, 14].
-    - NaN (missing) entries always get loss_mask = 0.0.
+    - NaN (blank / unmentioned in CheXpert reports) entries map to target = 0.0, loss_mask = 1.0.
     - Known 1.0 / 0.0 entries get loss_mask = 1.0.
     - Uncertain (-1.0) entries follow uncertainty_policy:
       * U-Ignore: loss_mask = 0.0
@@ -129,24 +129,17 @@ def build_target_and_mask_arrays(
 
     raw = df[CHEXPERT_LABELS].to_numpy(dtype=np.float32)
     targets = np.zeros_like(raw, dtype=np.float32)
-    loss_mask = np.zeros_like(raw, dtype=np.float32)
+    loss_mask = np.ones_like(raw, dtype=np.float32)
 
     known_pos = raw >= 0.5
-    known_neg = (raw >= 0.0) & (raw < 0.5)
     uncertain = raw == -1.0
 
     targets[known_pos] = 1.0
-    loss_mask[known_pos] = 1.0
 
-    targets[known_neg] = 0.0
-    loss_mask[known_neg] = 1.0
-
-    if policy == "zeros":
-        targets[uncertain] = 0.0
-        loss_mask[uncertain] = 1.0
+    if policy == "ignore":
+        loss_mask[uncertain] = 0.0
     elif policy == "ones":
         targets[uncertain] = 1.0
-        loss_mask[uncertain] = 1.0
 
     return targets, loss_mask
 
@@ -203,7 +196,7 @@ def prepare_datasets(
     output_dir: Path = SPLITS_DIR,
     dev_ratio: float = 0.10,
     seed: int = 42,
-    uncertainty_policy: str = "U-Ignore",
+    uncertainty_policy: str = "U-Zeros",
     verify_all_files: bool = False,
 ) -> dict[str, object]:
     policy = normalize_uncertainty_policy(uncertainty_policy)
@@ -222,6 +215,14 @@ def prepare_datasets(
 
     train_clean = standardize_metadata(raw_train)
     valid_clean = standardize_metadata(raw_valid)
+
+    # Drop rows with invalid/missing Age (e.g., Age == 0 becomes NaN during standardization)
+    train_dropped_age = int(train_clean["Age"].isna().sum())
+    valid_dropped_age = int(valid_clean["Age"].isna().sum())
+    if train_dropped_age > 0:
+        train_clean = train_clean.dropna(subset=["Age"]).reset_index(drop=True)
+    if valid_dropped_age > 0:
+        valid_clean = valid_clean.dropna(subset=["Age"]).reset_index(drop=True)
 
     # Anti-leakage check against benchmark validation split
     train_patients = set(train_clean["patient_id"])
@@ -316,6 +317,8 @@ def prepare_datasets(
             "AP/PA": PROJECTION_CATEGORIES,
         },
         "counts": {
+            "trainDroppedInvalidAgeRows": train_dropped_age,
+            "validDroppedInvalidAgeRows": valid_dropped_age,
             "trainSplitRows": int(len(train_split)),
             "trainSplitPatients": int(train_split["patient_id"].nunique()),
             "devSplitRows": int(len(dev_split)),
@@ -365,8 +368,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--uncertainty-policy",
-        default="U-Ignore",
-        help="How to treat CheXpert -1.0 uncertain labels: U-Ignore, U-Zeros, or U-Ones.",
+        default="U-Zeros",
+        help="How to treat CheXpert -1.0 uncertain labels: U-Zeros, U-Ones, or U-Ignore.",
     )
     parser.add_argument(
         "--verify-all-files",

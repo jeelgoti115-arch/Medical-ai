@@ -13,6 +13,8 @@ from PIL import Image, UnidentifiedImageError
 import torch
 
 from src.config import (
+    AGE_MAX,
+    AGE_MIN,
     CHEXPERT_LABELS,
     DEFAULT_CHECKPOINT_PATH,
     MAX_IMAGE_BYTES,
@@ -133,11 +135,13 @@ def _validate_and_normalize_metadata(raw_meta: dict[str, Any]) -> dict[str, Any]
             age = float(age_raw)
         except (TypeError, ValueError) as exc:
             raise HTTPException(
-                status_code=422, detail="Age must be a number between 0 and 120."
+                status_code=422,
+                detail=f"Age must be a number between {int(AGE_MIN)} and {int(AGE_MAX)}.",
             ) from exc
-        if not (0.0 <= age <= 120.0):
+        if not (AGE_MIN <= age <= AGE_MAX):
             raise HTTPException(
-                status_code=422, detail="Age must be between 0 and 120 years."
+                status_code=422,
+                detail=f"Age must be between {int(AGE_MIN)} and {int(AGE_MAX)} years.",
             )
 
     sex = str(raw_meta.get("sex") or "Unknown").strip() or "Unknown"

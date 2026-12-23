@@ -41,9 +41,13 @@ def build_image_transforms(is_train: bool = False) -> transforms.Compose:
     if is_train:
         return transforms.Compose(
             [
-                transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
-                transforms.RandomHorizontalFlip(p=0.5),
-                transforms.RandomRotation(degrees=7),
+                transforms.RandomResizedCrop(
+                    IMAGE_SIZE, scale=(0.85, 1.0), ratio=(0.9, 1.1)
+                ),
+                transforms.RandomAffine(
+                    degrees=10, translate=(0.04, 0.04), scale=(0.95, 1.05)
+                ),
+                transforms.ColorJitter(brightness=0.15, contrast=0.15),
                 transforms.ToTensor(),
                 transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
             ]
@@ -145,31 +149,50 @@ class CheXpertMultimodalDataset(Dataset):
         csv_path: Path,
         dataset_dir: Path = DATASET_DIR,
         is_train: bool = False,
-        uncertainty_policy: str = "U-Ignore",
+        uncertainty_policy: str = "U-Zeros",
         targets_npz_path: Path | None = None,
         max_samples: int | None = None,
         seed: int = 42,
+        drop_invalid_age: bool = True,
     ) -> None:
         self.dataset_dir = Path(dataset_dir)
         self.transform = build_image_transforms(is_train=is_train)
         self.uncertainty_policy = normalize_uncertainty_policy(uncertainty_policy)
 
         df = pd.read_csv(csv_path)
-        if not {"age_scaled", "age_missing", "Sex", "Frontal/Lateral", "AP/PA"}.issubset(df.columns):
-            df = standardize_metadata(df)
-            use_npz = False
-        else:
-            use_npz = targets_npz_path is not None and Path(targets_npz_path).exists()
+        has_standardized = {
+            "age_scaled",
+            "age_missing",
+            "Sex",
+            "Frontal/Lateral",
+            "AP/PA",
+        }.issubset(df.columns)
 
-        if use_npz:
+        if not has_standardized:
+            df = standardize_metadata(df)
+
+        if drop_invalid_age and df["Age"].isna().any():
+            df = df.dropna(subset=["Age"]).reset_index(drop=True)
+            has_standardized = False
+
+        use_npz = False
+        if (
+            has_standardized
+            and targets_npz_path is not None
+            and Path(targets_npz_path).exists()
+        ):
             npz = np.load(targets_npz_path)
-            targets_np = npz["targets"].astype(np.float32)
-            mask_np = npz["loss_mask"].astype(np.float32)
-            if len(targets_np) != len(df):
-                raise ValueError(
-                    f"Row count mismatch between {csv_path} ({len(df)}) and {targets_npz_path} ({len(targets_np)})."
-                )
-        else:
+            npz_policy = (
+                normalize_uncertainty_policy(str(npz["uncertainty_policy"].item()))
+                if "uncertainty_policy" in npz
+                else None
+            )
+            if npz_policy == self.uncertainty_policy and len(npz["targets"]) == len(df):
+                targets_np = npz["targets"].astype(np.float32)
+                mask_np = npz["loss_mask"].astype(np.float32)
+                use_npz = True
+
+        if not use_npz:
             targets_np, mask_np = build_target_and_mask_arrays(
                 df, uncertainty_policy=self.uncertainty_policy
             )
