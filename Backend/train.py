@@ -33,7 +33,7 @@ from src.prepare_data import normalize_uncertainty_policy
 DEFAULT_MODE = "multimodal"
 DEFAULT_BACKBONE = "resnet50"
 DEFAULT_PRETRAINED = True
-DEFAULT_EPOCHS = 5
+DEFAULT_EPOCHS = 2
 DEFAULT_BATCH_SIZE = 32
 DEFAULT_LR = 1e-4
 DEFAULT_HEAD_LR_MULT = 3.0

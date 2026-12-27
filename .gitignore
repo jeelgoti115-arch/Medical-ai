@@ -2,3 +2,5 @@ jeelenv
 Dataset
 __pycache__
 venv
+artifacts
+splits
